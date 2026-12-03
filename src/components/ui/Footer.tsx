@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import './Footer.css';
 import { Link } from 'react-router-dom';
 
@@ -9,14 +9,14 @@ const COLUMNS = [
       { label: 'Terms & Conditions', to: '/terms' },
       { label: 'Privacy Policy', to: '/terms' },
       { label: 'Website Accessibility', to: '/terms' },
-      { label: 'Contact Us', to: '/contact' },
+      { label: 'About Us', to: '/about' },
     ],
   },
   {
     title: 'Support',
     links: [
-      { label: 'Customer Service', to: '/contact' },
-      { label: 'My Account', to: '/login' },
+      { label: 'Contact Us', to: '/contact' },
+      { label: 'My Account', to: '/profile' },
       { label: 'Orders', to: '/order' },
       { label: 'Shipping', to: '/terms' },
     ],
@@ -33,32 +33,21 @@ const COLUMNS = [
   },
 ];
 
-const FooterColumn = ({ title, links }) => {
-  const [isDesktop, setIsDesktop] = useState(true);
+const FooterColumn: React.FC<{
+  title: string;
+  links: { label: string; to: string }[];
+}> = ({ title, links }) => {
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 750px)');
-    const apply = () => {
-      setIsDesktop(mq.matches);
-      if (mq.matches) setOpen(true);
-    };
-    apply();
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
-  }, []);
-
-  const isOpen = isDesktop || open;
 
   return (
     <details
       className="footer-menu"
-      open={isOpen}
-      onToggle={(e) => {
-        if (!isDesktop) setOpen((e.target as HTMLDetailsElement).open);
-      }}
+      open={open}
+      onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
     >
-      <summary className="footer-menu__heading">{title}</summary>
+      <summary className="footer-menu__heading">
+        <span>{title}</span>
+      </summary>
       <ul className="footer-menu__list">
         {links.map((link) => (
           <li key={link.label}>

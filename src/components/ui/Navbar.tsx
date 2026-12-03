@@ -14,7 +14,7 @@ import { useBrandOptions } from '../../tanstack/filters.ts';
 import { SUPABASE_STORAGE_URL } from '../../utils/supabaseStorage';
 
 import { FaChevronDown, FaBoxOpen, FaCog, FaSignOutAlt } from 'react-icons/fa';
-import { FiSearch, FiX, FiMinus, FiPlus, FiShoppingBag } from 'react-icons/fi';
+import { FiSearch, FiX, FiMinus, FiPlus, FiShoppingBag, FiUser } from 'react-icons/fi';
 
 import logo from '../cart/assets/logo.png';
 import NavbarBell from './NavbarBell';
@@ -175,19 +175,22 @@ const Navbar = () => {
     }
   }, [searchOpen]);
 
-  // lock body scroll + narrow page while cart drawer is open
+  // lock body scroll while a full modal/drawer is open
   useEffect(() => {
-    if (searchOpen) document.body.style.overflow = 'hidden';
-    else document.body.style.overflow = 'auto';
+    if (searchOpen || cartOpen || mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
 
     if (cartOpen) document.body.classList.add('cart-open');
     else document.body.classList.remove('cart-open');
 
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
       document.body.classList.remove('cart-open');
     };
-  }, [searchOpen, cartOpen]);
+  }, [searchOpen, cartOpen, mobileMenuOpen]);
 
   // close cart drawer on Escape
   useEffect(() => {
@@ -269,11 +272,7 @@ const Navbar = () => {
   };
 
   const toggleMobileMenu = () => {
-    setMobileMenuOpen((prev) => {
-      const next = !prev;
-      document.body.style.overflow = next ? 'hidden' : 'auto';
-      return next;
-    });
+    setMobileMenuOpen((prev) => !prev);
   };
 
   const handleSearch = (e) => {
@@ -283,13 +282,11 @@ const Navbar = () => {
       navigate(`/search?q=${encodeURIComponent(value)}`);
       setSearchOpen(false);
       setMobileMenuOpen(false);
-      document.body.style.overflow = 'auto';
     }
   };
 
   const closeSearch = () => {
     setSearchOpen(false);
-    document.body.style.overflow = 'auto';
   };
 
   // always open the modal with an empty search box
@@ -313,12 +310,12 @@ const Navbar = () => {
       return;
     }
     setSearchOpen(false);
+    setMobileMenuOpen(false);
     setCartOpen(true);
   };
 
   const closeCartDrawer = () => {
     setCartOpen(false);
-    document.body.style.overflow = 'auto';
   };
 
   const openProduct = (product) => {
@@ -550,6 +547,7 @@ const Navbar = () => {
                   className="nav-action profile-trigger"
                   onClick={() => setProfileOpen(!profileOpen)}
                 >
+                  <FiUser className="nav-action__icon" />
                   <span className="nav-action__text">Account</span>
                   <FaChevronDown className={`nav-menu__caret ${profileOpen ? 'rotate' : ''}`} />
                 </button>
@@ -591,6 +589,7 @@ const Navbar = () => {
               </div>
             ) : (
               <NavLink to="/login" className="nav-action nav-action--account">
+                <FiUser className="nav-action__icon" />
                 <span className="nav-action__text">Account</span>
               </NavLink>
             )}
@@ -599,9 +598,10 @@ const Navbar = () => {
               type="button"
               className="nav-action nav-bag"
               onClick={openCartDrawer}
-              aria-label="Cart"
+              aria-label="Bag"
             >
               <FiShoppingBag className="nav-action__icon" />
+              <span className="nav-action__text">Bag</span>
               {totalCart > 0 && <span className="cart-bubble">{totalCart}</span>}
             </button>
           </div>
@@ -716,7 +716,7 @@ const Navbar = () => {
                 <p className="cart-drawer__hint">Loading…</p>
               ) : cartItems.length === 0 ? (
                 <div className="cart-drawer__empty">
-                  <p className="cart-drawer__hint">Your cart is empty</p>
+                  <p className="cart-drawer__hint">Your bag is empty</p>
                   <button type="button" className="cart-drawer__continue" onClick={closeCartDrawer}>
                     Continue shopping
                   </button>
@@ -841,10 +841,10 @@ const Navbar = () => {
             <button
               type="button"
               className="mobile-nav__bag"
-              aria-label="Cart"
+              aria-label="Bag"
               onClick={openCartDrawer}
             >
-              <FiShoppingBag className="nav-action__icon" />
+              <span className="mobile-nav__bag-text">Bag</span>
               {totalCart > 0 && <span className="cart-bubble">{totalCart}</span>}
             </button>
           </div>

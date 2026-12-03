@@ -1,30 +1,26 @@
 /* =========================
-   FOOTER — 3 link columns,
-   space-between row,
-   accordion markers on mobile
+   FOOTER — VIVET 3-column collapsible layout
+   compact horizontal row on desktop & mobile with + / − toggles
    ========================= */
 
 .footer {
   background: #ffffff;
   border-top: 1px solid #000000;
-
-  padding: 45px var(--page-pad, 20px) 15px;
-  margin-top: 40px;
+  padding: 28px var(--page-pad, 24px) 24px;
+  margin-top: 0;
+  flex-shrink: 0;
 }
 
 .footer__container {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: space-between;
-
-  gap: max(24px, 50px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 4vw, 64px);
+  align-items: start;
 }
 
 /* column */
-
 .footer-menu {
-  min-width: 180px;
+  min-width: 0;
 }
 
 .footer-menu__heading {
@@ -32,16 +28,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
+  padding: 6px 0;
 
-  font-size: 1.125rem;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.25;
-  color: var(--ink, #000);
+  color: var(--ink, #000000);
 
-  cursor: default;
-
+  cursor: pointer;
   user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.footer-menu__heading:hover {
+  opacity: 0.6;
 }
 
 .footer-menu__heading::-webkit-details-marker {
@@ -49,12 +50,12 @@
 }
 
 /* + / − marker */
-
 .footer-menu__heading::after {
   content: '+';
-  font-size: 1.125rem;
+  font-size: 16px;
   line-height: 1;
-  color: var(--ink, #000);
+  color: var(--ink, #000000);
+  flex-shrink: 0;
 }
 
 .footer-menu[open] > .footer-menu__heading::after {
@@ -63,64 +64,49 @@
 
 .footer-menu__list {
   list-style: none;
-
   display: flex;
   flex-direction: column;
-  gap: 5px;
-
-  padding-top: 14px;
+  gap: 6px;
+  padding: 12px 0 4px;
+  margin: 0;
 }
 
 .footer-menu__list li a {
-  color: var(--ink, #000);
+  color: var(--ink, #000000);
   font-size: 12px;
-  line-height: 1.6;
+  line-height: 1.5;
   text-decoration: none;
+  display: inline-block;
+  transition: opacity 0.15s ease;
 }
 
 .footer-menu__list li a:hover {
-  text-decoration: none;
+  opacity: 0.55;
 }
 
 /* =========================
    RESPONSIVE
    ========================= */
 
-@media (min-width: 750px) {
-  .footer-menu__heading {
-    cursor: default;
-    pointer-events: none;
-  }
-
-  .footer-menu__heading::after {
-    display: none;
-  }
-}
-
-@media (max-width: 749px) {
+@media (max-width: 640px) {
   .footer {
-    padding: 20px var(--page-pad, 15px);
-    margin-top: 24px;
+    padding: 20px var(--page-pad, 16px) 22px;
   }
 
   .footer__container {
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .footer-menu {
-    min-width: 0;
-    width: 100%;
-    border-bottom: 1px solid var(--border);
+    gap: 12px;
   }
 
   .footer-menu__heading {
-    padding: 16px 0;
-    cursor: pointer;
+    font-size: 14px;
+    padding: 4px 0;
   }
 
-  .footer-menu__list {
-    padding-top: 0;
-    padding-bottom: 16px;
+  .footer-menu__heading::after {
+    font-size: 14px;
+  }
+
+  .footer-menu__list li a {
+    font-size: 11px;
   }
 }

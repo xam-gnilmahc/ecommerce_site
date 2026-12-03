@@ -236,9 +236,9 @@
   justify-content: space-between;
 
   gap: 14px;
-  min-height: 44px;
+  height: 44px;
 
-  padding: 8px 16px;
+  padding: 0 var(--page-pad, 24px);
 }
 
 .facets-toggle__title {
@@ -296,7 +296,9 @@
 .facets-drawer__overlay {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .facets-drawer__dialog {
@@ -304,7 +306,7 @@
   top: 0;
   right: 0;
 
-  width: min(500px, 95vw);
+  width: min(480px, 100vw);
   height: 100dvh;
 
   background: #ffffff;
