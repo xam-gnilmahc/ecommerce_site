@@ -7,6 +7,8 @@ const AVAILABILITY = [
 ];
 
 const EMPTY_FILTERS = {
+  categories: [],
+  brands: [],
   priceRange: null,
   availability: [],
 };
@@ -19,13 +21,23 @@ const Check = ({ checked, onChange, label }) => (
   </label>
 );
 
-const Filters = ({ filters, onChange, resultCount, maxPrice, minPrice, sort }) => {
-  const [openPanel, setOpenPanel] = useState('sort');
+const Filters = ({
+  title = 'Shop All',
+  filters,
+  onChange,
+  resultCount,
+  maxPrice,
+  minPrice,
+  categories = [],
+  brands = [],
+  sort,
+}) => {
+  const [openPanel, setOpenPanel] = useState<string | null>('sort');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [priceMin, setPriceMin] = useState('');
   const [priceMax, setPriceMax] = useState('');
 
-  const drawerRef = useRef(null);
+  const drawerRef = useRef<HTMLDivElement>(null);
 
   const current = { ...EMPTY_FILTERS, ...(filters || {}) };
 
@@ -33,32 +45,43 @@ const Filters = ({ filters, onChange, resultCount, maxPrice, minPrice, sort }) =
     if (current.priceRange) {
       setPriceMin(String(current.priceRange[0]));
       setPriceMax(String(current.priceRange[1]));
+    } else {
+      setPriceMin('');
+      setPriceMax('');
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current.priceRange?.[0], current.priceRange?.[1]]);
 
-  // close open panel on outside click
-  useEffect(() => {
-    const onDown = (e) => {
-      const inDrawer = drawerRef.current && drawerRef.current.contains(e.target);
-      if (!inDrawer) setOpenPanel(null);
-    };
-    document.addEventListener('mousedown', onDown);
-    return () => document.removeEventListener('mousedown', onDown);
-  }, []);
-
   // lock body scroll while drawer is open
   useEffect(() => {
-    document.body.style.overflow = drawerOpen ? 'hidden' : 'auto';
+    if (drawerOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
     return () => {
-      document.body.style.overflow = 'auto';
+      document.body.style.overflow = '';
     };
   }, [drawerOpen]);
 
-  const activeCount = current.availability.length + (current.priceRange ? 1 : 0);
+  // close on Escape
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setDrawerOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawerOpen]);
 
-  const toggleValue = (key, value) => {
-    const list = current[key];
+  const activeCount =
+    current.categories.length +
+    current.brands.length +
+    current.availability.length +
+    (current.priceRange ? 1 : 0);
+
+  const toggleValue = (key: 'categories' | 'brands' | 'availability', value: string) => {
+    const list: string[] = current[key] || [];
     const next = list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
     onChange({ ...current, [key]: next });
   };
@@ -86,7 +109,7 @@ const Filters = ({ filters, onChange, resultCount, maxPrice, minPrice, sort }) =
     onChange({ ...EMPTY_FILTERS });
   };
 
-  const renderPanel = (id, label, content) => (
+  const renderPanel = (id: string, label: string, content: React.ReactNode) => (
     <details
       key={id}
       className={`facet ${openPanel === id ? 'is-open' : ''}`}
@@ -102,6 +125,32 @@ const Filters = ({ filters, onChange, resultCount, maxPrice, minPrice, sort }) =
       </summary>
       <div className="facet__panel">{content}</div>
     </details>
+  );
+
+  const categoryPanel = (
+    <div className="facet__list facet__list--scroll">
+      {categories.map((cat) => (
+        <Check
+          key={cat}
+          label={cat}
+          checked={current.categories.includes(cat)}
+          onChange={() => toggleValue('categories', cat)}
+        />
+      ))}
+    </div>
+  );
+
+  const brandPanel = (
+    <div className="facet__list facet__list--scroll">
+      {brands.map((brand) => (
+        <Check
+          key={brand}
+          label={brand}
+          checked={current.brands.includes(brand)}
+          onChange={() => toggleValue('brands', brand)}
+        />
+      ))}
+    </div>
   );
 
   const pricePanel = (
@@ -162,25 +211,27 @@ const Filters = ({ filters, onChange, resultCount, maxPrice, minPrice, sort }) =
   const panels = (
     <>
       {renderPanel('sort', 'Sort', sort)}
-      {renderPanel('price', 'Price', pricePanel)}
+      {categories.length > 0 && renderPanel('category', 'Category', categoryPanel)}
+      {brands.length > 0 && renderPanel('brand', 'Brand', brandPanel)}
       {renderPanel('availability', 'Availability', availabilityPanel)}
+      {renderPanel('price', 'Price', pricePanel)}
     </>
   );
 
   return (
     <div className="facets-block">
-      {/* shop products / filter toggle */}
+      {/* VIVET-style 44px collection sub-bar */}
       <div className="facets-toggle">
-        <p className="facets-toggle__title">Shop Products</p>
+        <p className="facets-toggle__title">{title}</p>
         <button type="button" className="facets-toggle__button" onClick={() => setDrawerOpen(true)}>
           Filter
           {activeCount > 0 && <span className="facets-toggle__count">({activeCount})</span>}
         </button>
       </div>
 
-      {/* filter drawer */}
+      {/* 480px slide-over filter drawer */}
       {drawerOpen && (
-        <div className="facets-drawer" role="dialog" aria-modal="true">
+        <div className="facets-drawer" role="dialog" aria-modal="true" aria-label="Filter products">
           <div className="facets-drawer__overlay" onClick={() => setDrawerOpen(false)} />
           <div className="facets-drawer__dialog" ref={drawerRef}>
             <div className="facets-drawer__header">

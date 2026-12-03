@@ -1,4 +1,5 @@
 import { useState, type SyntheticEvent } from 'react';
+import { Link } from 'react-router-dom';
 import './HeroSection.css';
 
 const START_AT = 1; // seconds — matches the poster frame
@@ -22,7 +23,7 @@ const HERO_CLIPS = [
 const randomClip = () => HERO_CLIPS[Math.floor(Math.random() * HERO_CLIPS.length)];
 
 export default function Hero() {
-  const [clip] = useState(randomClip); // stable across re-renders, fresh per mount
+  const [clip] = useState(randomClip);
   const [videoReady, setVideoReady] = useState(false);
 
   const handleLoadedMetadata = (e: SyntheticEvent<HTMLVideoElement>) => {
@@ -35,20 +36,28 @@ export default function Hero() {
   return (
     <div className="hp-root">
       <section className="hp-hero">
-        {!videoReady && <img className="hp-hero-poster" src={clip.poster} alt="" />}
-        <video
-          key={clip.video}
-          className="hp-hero-video"
-          src={clip.video}
-          poster={clip.poster}
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          onLoadedMetadata={handleLoadedMetadata}
-          onCanPlay={() => setVideoReady(true)}
-        />
+        <Link to="/search" className="hp-hero-hit" aria-label="Shop all products">
+          {!videoReady && <img className="hp-hero-poster" src={clip.poster} alt="" />}
+          <video
+            key={clip.video}
+            className="hp-hero-video"
+            src={clip.video}
+            poster={clip.poster}
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="auto"
+            onLoadedMetadata={handleLoadedMetadata}
+            onCanPlay={() => setVideoReady(true)}
+          />
+        </Link>
+
+        <div className="hp-hero-cta-wrap">
+          <Link to="/search" className="hp-hero-cta">
+            Shop All
+          </Link>
+        </div>
       </section>
     </div>
   );

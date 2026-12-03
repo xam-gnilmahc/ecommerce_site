@@ -410,16 +410,46 @@
 
 .notif-nav__btn {
   position: relative;
+  padding: 0 8px;
+}
+
+/* desktop bell — soft circle matching the search button */
+.nav-right .notif-nav__btn {
+  width: 38px;
+  padding: 0;
+
+  background: #f4f4f5;
+  border-color: #f4f4f5;
+}
+
+.nav-right .notif-nav__btn:hover {
+  background: #e9e9ea;
+  border-color: #e9e9ea;
+}
+
+.nav-right .notif-nav__btn .notification-count {
+  top: -4px;
+  right: -4px;
+
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+
+  border: 2px solid #ffffff;
 }
 
 .notif-nav__btn .nav-action__icon {
   display: block;
+  font-size: 16px;
 }
 
 .notif-nav__btn .notification-count {
-  top: 3px;
-  right: 3px;
+  top: 4px;
+  right: 1px;
 
+  min-width: 16px;
+  height: 16px;
+  font-size: 9px;
   background: #000000;
 }
 
@@ -465,7 +495,7 @@ body.notif-open .navBar.fixed {
    desktop only; the mobile full-width drawer must keep its close button visible */
 @media (min-width: 641px) {
   body.cart-open .navBar {
-    z-index: 5100;
+    z-index: 1000;
   }
 }
 
@@ -475,7 +505,7 @@ body.notif-open .navBar.fixed {
 ═══════════════════════════════════ */
 
 .navBar {
-  height: 64px;
+  height: var(--nav-h, 56px);
 
   background: #ffffff;
   border-bottom: none;
@@ -585,11 +615,11 @@ body.notif-open .navBar.fixed {
 .nav-filterpop-overlay {
   position: fixed;
   top: 0;
-  left: min(440px, 90vw);
+  left: min(480px, 92vw);
   right: 0;
   bottom: 0;
 
-  background: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.55);
 
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -598,20 +628,21 @@ body.notif-open .navBar.fixed {
 }
 
 /* LEFT-SIDE HOVER FILTER PANEL — brand / price / availability
-   full-height panel on the left, like the filter drawer */
+   full-height panel on the left, like VIVET 480px drawer */
 
 .nav-filterpop {
   position: fixed;
-  top: 59px;
+  top: 56px;
   left: 0;
 
-  width: min(440px, 90vw);
-  height: calc(100dvh - 59px);
+  width: min(480px, 92vw);
+  height: calc(100dvh - 56px);
 
   display: flex;
   flex-direction: column;
 
   background: #ffffff;
+  border-right: 1px solid var(--border);
 
   z-index: 1300;
 }
@@ -795,41 +826,106 @@ body.notif-open .navBar.fixed {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 6px;
 
   min-width: 0;
 }
 
+/* shared action — rounded pill, icon + label */
+
 .nav-action {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 7px;
 
-  height: 40px;
-  padding: 0 10px;
+  height: 38px;
+  padding: 0 13px;
 
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
+  border-radius: 999px;
 
   color: var(--ink, #000);
+  font-family: inherit;
   font-size: 12px;
-  font-weight: 400;
-  letter-spacing: 0.01em;
-  text-transform: none;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   text-decoration: none;
+  white-space: nowrap;
 
   cursor: pointer;
 
-  transition: opacity 0.15s ease;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
 }
 
 .nav-action:hover {
-  opacity: 0.55;
+  background: #f4f4f5;
 }
 
 .nav-action__icon {
+  display: block;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+
+/* search — icon-only soft circle */
+
+.nav-action--search {
+  width: 38px;
+  padding: 0;
+
+  background: #f4f4f5;
+  border-color: #f4f4f5;
+}
+
+.nav-action--search .nav-action__text {
   display: none;
-  font-size: 17px;
+}
+
+.nav-action--search:hover {
+  background: #e9e9ea;
+  border-color: #e9e9ea;
+}
+
+/* account — outlined ghost pill */
+
+.nav-action--account,
+.profile-trigger {
+  border-color: #e7e7e8;
+}
+
+/* bag — filled black pill, the primary action in the bar */
+
+.nav-bag {
+  gap: 8px;
+  padding: 0 15px;
+
+  background: #000000;
+  border-color: #000000;
+  color: #ffffff;
+}
+
+.nav-bag:hover {
+  background: #262626;
+  border-color: #262626;
+  color: #ffffff;
+}
+
+.nav-bag .cart-bubble {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+
+  background: #ffffff;
+  color: #000000;
+
+  font-size: 10px;
+  font-weight: 700;
 }
 
 /* SEARCH MODAL */
@@ -855,6 +951,15 @@ body.notif-open .navBar.fixed {
   inset: 0;
 
   background: rgba(0, 0, 0, 0.45);
+}
+
+/* A side panel (bag / notifications) is open: it narrows #root by --cart-w,
+   so the fixed search overlay must stop at the panel instead of covering it. */
+@media (min-width: 641px) {
+  body.cart-open .search-modal,
+  body.notif-open .search-modal {
+    right: var(--cart-w);
+  }
 }
 
 .search-modal__dialog {
@@ -1528,7 +1633,7 @@ body.cart-open .navBar.fixed {
   border-color: #262626;
 }
 
-/* CART BUBBLE — black dot, white number, on top of the bag icon */
+/* CART BUBBLE — inline black dot with white number next to BAG */
 
 .nav-bag,
 .mobile-nav__bag {
@@ -1565,11 +1670,14 @@ body.cart-open .navBar.fixed {
 
 .nav-bag .cart-bubble,
 .mobile-nav__bag .cart-bubble {
-  position: absolute;
-  top: 3px;
-  right: 3px;
+  position: static;
+  border: none;
+}
 
-  border: 2px solid #ffffff;
+.mobile-nav__bag-text {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 /* PROFILE */
@@ -1579,8 +1687,13 @@ body.cart-open .navBar.fixed {
 }
 
 .profile-trigger {
-  height: 40px;
-  padding: 0 8px;
+  height: 38px;
+  padding: 0 13px;
+}
+
+.profile-trigger .nav-menu__caret {
+  margin-left: -1px;
+  opacity: 0.55;
 }
 
 /* DROPDOWN */
@@ -1595,13 +1708,13 @@ body.cart-open .navBar.fixed {
 
   background: white;
 
-  border-radius: 0;
+  border-radius: 12px;
 
   border: 1px solid var(--border);
 
-  box-shadow: var(--shadow-popover, 0 4px 20px rgba(0, 0, 0, 0.15));
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
 
-  padding: 6px;
+  padding: 8px;
 
   z-index: 4000;
 
@@ -1615,7 +1728,7 @@ body.cart-open .navBar.fixed {
   border: none;
   background: transparent;
 
-  border-radius: 0;
+  border-radius: 8px;
 
   display: flex;
   align-items: center;
@@ -1824,7 +1937,7 @@ body.cart-open .navBar.fixed {
   }
 
   .mobile-nav {
-    height: 64px;
+    height: var(--nav-h-mobile, 50px);
 
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -1905,7 +2018,7 @@ body.cart-open .navBar.fixed {
     gap: 6px;
 
     min-height: 44px;
-    padding: 0 4px;
+    padding: 0 2px 0 6px;
 
     background: transparent;
     border: none;
