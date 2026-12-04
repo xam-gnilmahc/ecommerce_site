@@ -23,7 +23,6 @@ async function trackActivity(payload: TrackPayload): Promise<void> {
       },
     ]);
   } catch (err) {
-    console.warn('trackActivity failed', err);
   }
 }
 

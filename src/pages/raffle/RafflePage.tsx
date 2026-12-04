@@ -341,7 +341,6 @@ const RafflePage: React.FC = () => {
           setEnteredMap({});
         }
       } catch (err) {
-        console.error(err);
         setError('Failed to load raffles');
       } finally {
         setLoading(false);
@@ -375,7 +374,6 @@ const RafflePage: React.FC = () => {
       });
 
       if (insertError) {
-        console.error(insertError);
         return { error: 'Failed to enter raffle' };
       }
 
@@ -387,7 +385,6 @@ const RafflePage: React.FC = () => {
         .eq('id', raffleId);
 
       if (updateError) {
-        console.error(updateError);
         return { error: 'Failed to update raffle' };
       }
 
@@ -402,7 +399,6 @@ const RafflePage: React.FC = () => {
 
       return { success: true, ticketNumber };
     } catch (err) {
-      console.error(err);
       return { error: 'Something went wrong' };
     }
   };

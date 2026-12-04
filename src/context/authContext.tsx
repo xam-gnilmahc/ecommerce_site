@@ -54,10 +54,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   useEffect(() => {
     if (!user?.id) return;
     const channel = pusher.subscribe(`user.${user.id}`);
-    console.log(`Pusher initialized for user`);
     return () => {
       pusher.unsubscribe(`user-${user.id}`);
-      console.log(`Pusher unsubscribed for user`);
     };
   }, [user?.id]);
 
@@ -79,7 +77,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             profile: authenticatedUser.picture || null,
           },
         ]);
-        if (insertError) console.error('Error inserting user:', insertError.message);
       } else {
         const { error: updateError } = await supabase
           .from('users')
@@ -89,10 +86,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             profile: authenticatedUser.picture || null,
           })
           .eq('email', authenticatedUser.email || '');
-        if (updateError) console.error('Error updating user:', updateError.message);
       }
     } catch (error) {
-      console.error('Error handling user in Supabase:', (error as Error).message);
     }
   };
 
@@ -108,7 +103,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           handleUserInSupabase(userData);
         }
       } catch (err) {
-        console.error('Error checking existing session:', (err as Error).message);
       } finally {
         setAuthLoading(false);
       }
@@ -145,7 +139,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       setAddressChecked(true);
 
       if (error) {
-        console.warn('Error checking shipping address:', error.message);
         return;
       }
       if (!data || data.length === 0) {
@@ -169,7 +162,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       try {
         await recalcUserInterest(user.id);
       } catch (err) {
-        console.warn('recalcUserInterest failed', err);
       } finally {
         running = false;
       }
@@ -193,7 +185,6 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       try {
         await populateUserRecommendations(user.id);
       } catch (err) {
-        console.warn('populateUserRecommendations failed', err);
       } finally {
         running = false;
       }
