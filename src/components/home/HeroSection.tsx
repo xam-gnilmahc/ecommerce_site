@@ -2,21 +2,13 @@ import { useState, type SyntheticEvent } from 'react';
 import { Link } from 'react-router-dom';
 import './HeroSection.css';
 
-const START_AT = 1; // seconds — matches the poster frame
+const START_AT = 2; // seconds — matches the poster frame (skip dark intro)
 
 // background hero clips — one is picked at random on every page load
 const HERO_CLIPS = [
   {
-    video: `${process.env.PUBLIC_URL}/assests/iphone-duo.mp4`,
-    poster: `${process.env.PUBLIC_URL}/assests/iphone-duo-poster.jpg`,
-  },
-  {
-    video: `${process.env.PUBLIC_URL}/assests/apple-homeview.mp4`,
-    poster: `${process.env.PUBLIC_URL}/assests/apple-homeview-poster.jpg`,
-  },
-  {
-    video: `${process.env.PUBLIC_URL}/assests/iphone-air.mp4`,
-    poster: `${process.env.PUBLIC_URL}/assests/iphone-air-poster.jpg`,
+    video: `${process.env.PUBLIC_URL}/assests/nothing.mp4`,
+    poster: `${process.env.PUBLIC_URL}/assests/nothing-poster.jpg`,
   },
 ];
 

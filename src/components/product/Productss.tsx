@@ -6,10 +6,11 @@ import { useAuth } from '../../context/authContext';
 import Filters from './Filter';
 import SortBar from './SortBar';
 import { trackSearch } from '../../tanstack/tracking.ts';
-import { useProducts } from '../../tanstack/products.ts';
+import { useProducts, useRecentlyViewedProducts } from '../../tanstack/products.ts';
 import { useSearchProducts } from '../../tanstack/search.ts';
 import { useFilteredProducts } from '../../tanstack/filters.ts';
 import { useUserRecommendations } from '../../tanstack/recommendations.ts';
+import { useCookies } from 'react-cookie';
 import { SUPABASE_STORAGE_URL } from '../../utils/supabaseStorage';
 import { supabase } from '../../supaBaseClient';
 import './Products.css';
@@ -39,6 +40,8 @@ const Products = () => {
   const { user, trackProduct } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [cookies] = useCookies(['visitor_tracking']);
+  const cookieProductIds = (cookies?.visitor_tracking?.product_ids || []) as string[];
 
   const urlParams = new URLSearchParams(location.search);
   const searchQuery = urlParams.get('q')?.toLowerCase().trim();
@@ -69,6 +72,9 @@ const Products = () => {
   // TanStack Query hooks
   const { data: products = [], isLoading: productsLoading } = useProducts();
   const { data: recommendations = [], isLoading: recLoading } = useUserRecommendations(user?.id);
+  const { data: recentlyViewed = [], isLoading: recentlyViewedLoading } = useRecentlyViewedProducts(
+    cookieProductIds.length > 0 ? cookieProductIds : undefined
+  );
   const { data: searchResults, status: searchStatus } = useSearchProducts(searchQuery || '');
   // navbar popup filters → hit the API with search + brand + price in one query
   const { data: apiFilteredResults, status: apiFilteredStatus } = useFilteredProducts({
@@ -85,15 +91,17 @@ const Products = () => {
     availability: activeFilters ? activeFilters.availability : urlAvailability,
   };
 
-  // Base feed: search results, recommendations, or all products
+  // Base feed: cookie search/recent history, recommendations, or a single sample Apple product
   useLayoutEffect(() => {
     if (searchQuery || hasApiFilters) return;
-    if (recommendations.length > 0) {
+    if (cookieProductIds.length > 0 && !recentlyViewedLoading && recentlyViewed.length > 0) {
+      setBaseProducts(recentlyViewed);
+    } else if (recommendations.length > 0) {
       setBaseProducts(recommendations);
     } else if (!productsLoading && products.length > 0) {
-      setBaseProducts(products);
+      setBaseProducts(products.slice(0, 1));
     }
-  }, [recommendations, products, productsLoading, searchQuery, hasApiFilters]);
+  }, [cookieProductIds, recentlyViewed, recentlyViewedLoading, recommendations, products, productsLoading, searchQuery, hasApiFilters]);
 
   // Search feed
   useLayoutEffect(() => {
@@ -267,7 +275,7 @@ const Products = () => {
     (hasApiFilters && apiFilteredStatus === 'pending') ||
     (!hasApiFilters &&
       ((searchQuery && searchStatus === 'pending') ||
-        (!searchQuery && (productsLoading || recLoading)))) ||
+        (!searchQuery && (productsLoading || recLoading || recentlyViewedLoading)))) ||
     awaitingStock;
 
   // infinite scroll — load next batch when sentinel nears viewport
