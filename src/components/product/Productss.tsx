@@ -101,7 +101,16 @@ const Products = () => {
     } else if (!productsLoading && products.length > 0) {
       setBaseProducts(products.slice(0, 1));
     }
-  }, [cookieProductIds, recentlyViewed, recentlyViewedLoading, recommendations, products, productsLoading, searchQuery, hasApiFilters]);
+  }, [
+    cookieProductIds,
+    recentlyViewed,
+    recentlyViewedLoading,
+    recommendations,
+    products,
+    productsLoading,
+    searchQuery,
+    hasApiFilters,
+  ]);
 
   // Search feed
   useLayoutEffect(() => {

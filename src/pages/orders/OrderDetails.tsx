@@ -241,9 +241,7 @@ const OrderDetailsPage: React.FC = () => {
                       ${item.price_each?.toFixed(2)} × {item.quantity}
                     </p>
                   </div>
-                  <p className="od-item-total">
-                    ${(item.price_each * item.quantity).toFixed(2)}
-                  </p>
+                  <p className="od-item-total">${(item.price_each * item.quantity).toFixed(2)}</p>
                 </li>
               ))}
             </ul>
