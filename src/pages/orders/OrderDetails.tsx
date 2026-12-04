@@ -62,11 +62,14 @@ const OrderDetailsPage: React.FC = () => {
     return <FaMoneyBillWave />;
   };
 
-  /**
-   * Opens the order's invoice, building and uploading the PDF first when the
-   * order has no link yet. The tab is opened on the click itself, because a
-   * window opened after the async build looks like a popup and gets blocked.
-   */
+  const paymentLabel = (m: number) => {
+    if (m === 0) return 'Card';
+    if (m === 1) return 'Google Pay';
+    if (m === 2) return 'Apple Pay';
+    return 'Cash on delivery';
+  };
+
+  /** Open the order's invoice, building and uploading the PDF first when the order has no link yet. */
   const openInvoice = async () => {
     if (!order) return;
 
@@ -96,6 +99,21 @@ const OrderDetailsPage: React.FC = () => {
     }
   };
 
+  if (loading) {
+    return (
+      <div className="od-page">
+        <div className="od-container">
+          <Skeleton height={28} width={120} borderRadius={0} style={{ marginBottom: 28 }} />
+          <Skeleton height={44} width={280} borderRadius={0} style={{ marginBottom: 28 }} />
+          <Skeleton height={120} borderRadius={0} style={{ marginBottom: 24 }} />
+          <Skeleton height={280} borderRadius={0} />
+          <Skeleton height={120} borderRadius={0} style={{ width: '100%' }} />
+          <Skeleton height={64} borderRadius={4} style={{ width: '100%' }} />
+        </div>
+      </div>
+    );
+  }
+
   const formatDate = (d?: string) => {
     if (!d) return '—';
     return new Date(d).toLocaleDateString('en-GB', {
@@ -105,26 +123,7 @@ const OrderDetailsPage: React.FC = () => {
     });
   };
 
-  const paymentLabel = (m: number) => {
-    if (m === 0) return 'Card';
-    if (m === 1) return 'Google Pay';
-    if (m === 2) return 'Apple Pay';
-    return 'Cash on delivery';
-  };
-
-  if (loading) {
-    return (
-      <div className="od-page">
-        <div className="od-container">
-          <Skeleton height={28} width={120} borderRadius={0} style={{ marginBottom: 28 }} />
-          <Skeleton height={44} width={280} borderRadius={0} style={{ marginBottom: 28 }} />
-          <Skeleton height={120} borderRadius={0} style={{ marginBottom: 24 }} />
-          <Skeleton height={280} borderRadius={0} />
-        </div>
-      </div>
-    );
-  }
-
+  const orderIdVal = order?.id || order?.tracking_number || '';
   const address = parseAddress(order?.shipping_address);
   const items = order?.order_items ?? [];
   const total =
@@ -148,7 +147,7 @@ const OrderDetailsPage: React.FC = () => {
           <button className="od-back-btn" onClick={() => navigate('/order')}>
             <FaArrowLeft size={11} /> My orders
           </button>
-          {canInvoice && (
+          {true && (
             <button
               className="od-print-btn"
               onClick={openInvoice}
@@ -226,7 +225,9 @@ const OrderDetailsPage: React.FC = () => {
               {items.map((item: any, i: number) => (
                 <li className="od-item" key={i}>
                   <div className="od-item-thumb">
-                    {item.products?.banner_url ? (
+                    {loading ? (
+                      <Skeleton height={56} width={64} borderRadius={4} />
+                    ) : item.products?.banner_url ? (
                       <img
                         src={`${SUPABASE_STORAGE_URL}productimages/${item.products.banner_url}`}
                         alt={item.products?.name || 'Product'}
