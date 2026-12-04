@@ -68,7 +68,6 @@ const NavbarBell = () => {
       loadedRef.current = true;
       lastFetchRef.current = Date.now();
     } catch (err) {
-      console.error('Failed to load notifications:', err);
     } finally {
       busyRef.current = false;
       setLoading(false);
@@ -88,7 +87,6 @@ const NavbarBell = () => {
       pageRef.current += 1;
       setHasMore(next.length === PAGE_SIZE);
     } catch (err) {
-      console.error('Failed to load notifications:', err);
     } finally {
       busyRef.current = false;
       setLoadingMore(false);
@@ -109,7 +107,6 @@ const NavbarBell = () => {
         .eq('read', false);
       if (error) throw error;
     } catch (err) {
-      console.error('Failed to mark all as read:', err);
       // Put the real unread state back when the write was rejected.
       queryClient.invalidateQueries({ queryKey: ['notifications-unread', user.id] });
       load(Math.max(pageRef.current, 1) * PAGE_SIZE);

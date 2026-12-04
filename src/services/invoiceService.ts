@@ -533,7 +533,6 @@ export async function createInvoiceForOrder(orderId: string | number): Promise<s
       .update({ invoice_url: url })
       .eq('id', orderId);
     if (updateError) {
-      console.warn('[invoice] could not save invoice_url on the order', updateError.message);
     }
   }
 

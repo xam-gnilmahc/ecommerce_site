@@ -12,22 +12,6 @@ export interface OrderEmailParams {
   singleOrderProduct: unknown;
 }
 
-/** Payload for the delivery status email sent to customers */
-export interface DeliveryEmailPayload {
-  userName: string;
-  userEmail: string;
-  orderItems: {
-    name: string;
-    quantity: number;
-    amount: number;
-    image?: string;
-  }[];
-  address: string;
-  cartTotal: number;
-  orderId: string;
-  orderDate: string;
-}
-
 /** Payload for push/in-app notification */
 export interface NotificationPayload {
   channel: string;
@@ -74,32 +58,6 @@ export async function sendOrderEmail(
       body: JSON.stringify(payload),
     });
   } catch (err) {
-    console.error('Email sending failed:', err);
-  }
-}
-
-/**
- * Sends a delivery status email via Supabase Edge Function.
- * Called when order status changes to delivered.
- */
-export async function sendDeliveryEmail(payload: DeliveryEmailPayload): Promise<void> {
-  try {
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/deliveryMail`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      console.error('Email sending failed with status:', res.status);
-    } else {
-      console.log('Email sent successfully');
-    }
-  } catch (err) {
-    console.error('Email sending failed:', err);
   }
 }
 
@@ -119,11 +77,8 @@ export async function sendNotification(payload: NotificationPayload): Promise<vo
     });
 
     if (!res.ok) {
-      console.error('push notification failed with status:', res.status);
     } else {
-      console.log('Notification sent successfully');
     }
   } catch (err) {
-    console.error('Notification sending failed:', err);
   }
 }

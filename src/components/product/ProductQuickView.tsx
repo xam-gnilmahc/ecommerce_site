@@ -68,7 +68,6 @@ const ProductQuickView: React.FC<ProductQuickViewProps> = ({ productId, onClose 
         .single();
 
       if (error) {
-        console.error(error);
         toast.error('Failed to load product');
         setLoading(false);
         return;

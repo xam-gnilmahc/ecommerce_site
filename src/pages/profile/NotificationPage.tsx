@@ -73,7 +73,6 @@ const NotificationPage: React.FC = () => {
 
       setHasMore(newItems.length === PAGE_SIZE);
     } catch (error) {
-      console.error('Failed to load notifications:', error);
     } finally {
       fetchingRef.current = false;
       setLoadingMore(false);
@@ -97,7 +96,6 @@ const NotificationPage: React.FC = () => {
 
       fetchUnreadCount();
     } catch (err) {
-      console.error('Failed to mark all as read:', (err as Error).message);
       fetchUnreadCount();
     }
   };
