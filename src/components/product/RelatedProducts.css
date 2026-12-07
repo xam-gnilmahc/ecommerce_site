@@ -3,7 +3,7 @@
    Matches BestSelling card style
 ═══════════════════════════════════════════════ */
 .rp-section {
-  padding: 0 110px;
+  padding: 0 clamp(16px, 7.6vw, 110px);
   margin: 20px 0 6px 0;
 }
 

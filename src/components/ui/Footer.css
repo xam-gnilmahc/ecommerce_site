@@ -110,3 +110,19 @@
     font-size: 11px;
   }
 }
+
+/* phones: one full-width collapsible column instead of three 88px slivers */
+@media (max-width: 480px) {
+  .footer__container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .footer-menu {
+    border-bottom: 1px solid var(--border, #dfdfdf);
+  }
+
+  .footer-menu:last-child {
+    border-bottom: none;
+  }
+}

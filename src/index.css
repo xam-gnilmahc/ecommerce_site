@@ -58,6 +58,19 @@
   --nav-h-mobile: 50px;
   --page-pad: clamp(16px, 2.2vw, 32px);
   --drawer-w: min(480px, 100vw);
+  /* right inset of the toast container — 16px normally, wider while a
+     side panel (bag / notifications) is open so toasts stay over the page */
+  --toast-right: 16px;
+}
+
+/* Center toasts over the visible page, never across an open side panel.
+   Only once the content area beside the panel is wide enough for a toast
+   (below that the panel covers the screen and full-width centering is right). */
+@media (min-width: 768px) {
+  body.cart-open,
+  body.notif-open {
+    --toast-right: calc(var(--cart-w) + 16px);
+  }
 }
 
 html,
@@ -70,6 +83,45 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  min-width: 320px;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
+}
+
+video {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+li,
+a,
+span {
+  overflow-wrap: break-word;
 }
 
 #root {
@@ -261,5 +313,17 @@ textarea {
 @media (max-width: 900px) {
   :root {
     --page-pad: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --page-pad: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  :root {
+    --page-pad: 12px;
   }
 }

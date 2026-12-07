@@ -472,22 +472,15 @@
   animation: cartDrawerIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* narrow the page under the bell panel exactly like `body.cart-open` does */
-body.notif-open #root {
-  margin-right: var(--cart-w);
-}
-
-body.notif-open .navBar.fixed {
-  right: var(--cart-w);
-}
-
-@media (max-width: 640px) {
+/* narrow the page under the bell panel exactly like `body.cart-open` does,
+   but only when there is room left for the full header beside the panel */
+@media (min-width: 1200px) {
   body.notif-open #root {
-    margin-right: 0;
+    margin-right: var(--cart-w);
   }
 
   body.notif-open .navBar.fixed {
-    right: 0;
+    right: var(--cart-w);
   }
 }
 
@@ -955,7 +948,7 @@ body.notif-open .navBar.fixed {
 
 /* A side panel (bag / notifications) is open: it narrows #root by --cart-w,
    so the fixed search overlay must stop at the panel instead of covering it. */
-@media (min-width: 641px) {
+@media (min-width: 1200px) {
   body.cart-open .search-modal,
   body.notif-open .search-modal {
     right: var(--cart-w);
@@ -1162,34 +1155,77 @@ body.notif-open .navBar.fixed {
   color: var(--muted, #757575);
 }
 
+@media (max-width: 900px) {
+  .search-modal__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
   .search-modal {
     padding: 70px 12px 20px;
   }
 
   .search-modal__grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .search-modal__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* landscape phones / short windows: keep the dialog inside the viewport */
+@media (max-height: 520px) {
+  .search-modal {
+    padding-top: 52px;
+    padding-bottom: 12px;
+  }
+
+  .search-modal__dialog {
+    max-height: calc(100dvh - 64px);
   }
 }
 
 /* CART DRAWER — right-side push panel (narrows page content) */
 
 :root {
-  /* grows with the monitor: 420px on laptops up to 600px on large screens */
-  --cart-w: clamp(420px, 32vw, 600px);
+  /* grows with the monitor: 360px on small tablets up to 600px on large screens */
+  --cart-w: clamp(360px, 32vw, 600px);
 }
 
 #root {
   transition: margin-right 0.3s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-body.cart-open #root {
-  margin-right: var(--cart-w);
+/* Push the page aside only on wide screens, where the header still fits in the
+   remaining space. Narrower than this the drawer overlays the page instead, so
+   the navbar keeps its full width and the right-hand actions stay on screen. */
+@media (min-width: 1200px) {
+  body.cart-open #root {
+    margin-right: var(--cart-w);
+  }
+
+  /* keep the sticky/fixed navbar inside the narrowed area */
+  body.cart-open .navBar.fixed {
+    right: var(--cart-w);
+  }
 }
 
-/* keep the sticky/fixed navbar inside the narrowed area */
-body.cart-open .navBar.fixed {
-  right: var(--cart-w);
+/* dim + click-away layer while the drawer overlays the page */
+@media (max-width: 1199px) {
+  .cart-drawer__backdrop {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.35);
+
+    z-index: 4999;
+
+    animation: cartDrawerFadeIn 0.25s ease both;
+  }
 }
 
 .cart-drawer {
@@ -1222,14 +1258,6 @@ body.cart-open .navBar.fixed {
 @media (max-width: 640px) {
   :root {
     --cart-w: 100%;
-  }
-
-  body.cart-open #root {
-    margin-right: 0;
-  }
-
-  body.cart-open .navBar.fixed {
-    right: 0;
   }
 }
 
@@ -1926,8 +1954,20 @@ body.cart-open .navBar.fixed {
 /* RESPONSIVE */
 
 @media (max-width: 1100px) {
+  .nav-inner {
+    gap: 10px;
+  }
+
+  .nav-menu {
+    gap: 0;
+  }
+
   .nav-menu__link {
     padding: 8px 7px;
+  }
+
+  .nav-action {
+    padding: 0 10px;
   }
 }
 
@@ -2029,6 +2069,25 @@ body.cart-open .navBar.fixed {
     text-decoration: none;
 
     cursor: pointer;
+  }
+}
+
+/* very narrow phones: keep search + bell + bag on one row without collisions */
+@media (max-width: 380px) {
+  .mobile-nav {
+    padding: 0 12px;
+  }
+
+  .mobile-nav__actions {
+    gap: 2px;
+  }
+
+  .mobile-nav__search {
+    min-width: 38px;
+  }
+
+  .mobile-nav__bag-text {
+    display: none;
   }
 }
 

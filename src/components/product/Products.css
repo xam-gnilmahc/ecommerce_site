@@ -34,7 +34,7 @@
 
 .shopDetailsProductsContainer {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(365px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 365px), 1fr));
   gap: 2px;
 }
 
@@ -203,13 +203,19 @@
    RESPONSIVE
    ========================= */
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .shopDetailsProductsContainer {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
   }
 
   .sdProductInfo {
     padding: 12px 12px 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .shopDetailsProductsContainer {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

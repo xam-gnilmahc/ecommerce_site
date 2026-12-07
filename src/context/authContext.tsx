@@ -87,8 +87,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           })
           .eq('email', authenticatedUser.email || '');
       }
-    } catch (error) {
-    }
+    } catch (error) {}
   };
 
   useEffect(() => {

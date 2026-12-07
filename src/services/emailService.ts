@@ -57,8 +57,7 @@ export async function sendOrderEmail(
       },
       body: JSON.stringify(payload),
     });
-  } catch (err) {
-  }
+  } catch (err) {}
 }
 
 /**
@@ -79,6 +78,5 @@ export async function sendNotification(payload: NotificationPayload): Promise<vo
     if (!res.ok) {
     } else {
     }
-  } catch (err) {
-  }
+  } catch (err) {}
 }
