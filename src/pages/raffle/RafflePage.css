@@ -487,9 +487,12 @@
   color: var(--ck-black);
   margin: 0 0 6px;
   line-height: 1.2;
-  white-space: nowrap;
+  /* wrap up to 2 lines instead of ellipsising a single line — long titles stay readable at every width */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .raffle-description {
@@ -757,12 +760,6 @@
     font-size: 44px;
   }
 
-  /* long card titles must wrap on narrow screens instead of being ellipsised */
-  .raffle-title {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-  }
   .raffle-filter-btn {
     padding: 7px 14px;
     font-size: 12px;

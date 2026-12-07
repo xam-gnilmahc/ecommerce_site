@@ -22,6 +22,8 @@ const EMPTY_FILTERS = {
   availability: [],
 };
 
+const EMPTY_LIST: any[] = [];
+
 const formatPrice = (amount) => {
   const value = Number(amount);
   if (Number.isNaN(value)) return '';
@@ -41,7 +43,12 @@ const Products = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [cookies] = useCookies(['visitor_tracking']);
-  const cookieProductIds = (cookies?.visitor_tracking?.product_ids || []) as string[];
+  const cookieProductIdsRaw = cookies?.visitor_tracking?.product_ids;
+  // Stable reference: a fresh [] each render re-triggers the effects below forever.
+  const cookieProductIds = useMemo(
+    () => (cookieProductIdsRaw || []) as string[],
+    [cookieProductIdsRaw]
+  );
 
   const urlParams = new URLSearchParams(location.search);
   const searchQuery = urlParams.get('q')?.toLowerCase().trim();
@@ -70,11 +77,12 @@ const Products = () => {
   }, [location.key]);
 
   // TanStack Query hooks
-  const { data: products = [], isLoading: productsLoading } = useProducts();
-  const { data: recommendations = [], isLoading: recLoading } = useUserRecommendations(user?.id);
-  const { data: recentlyViewed = [], isLoading: recentlyViewedLoading } = useRecentlyViewedProducts(
-    cookieProductIds.length > 0 ? cookieProductIds : undefined
+  const { data: products = EMPTY_LIST, isLoading: productsLoading } = useProducts();
+  const { data: recommendations = EMPTY_LIST, isLoading: recLoading } = useUserRecommendations(
+    user?.id
   );
+  const { data: recentlyViewed = EMPTY_LIST, isLoading: recentlyViewedLoading } =
+    useRecentlyViewedProducts(cookieProductIds.length > 0 ? cookieProductIds : undefined);
   const { data: searchResults, status: searchStatus } = useSearchProducts(searchQuery || '');
   // navbar popup filters → hit the API with search + brand + price in one query
   const { data: apiFilteredResults, status: apiFilteredStatus } = useFilteredProducts({

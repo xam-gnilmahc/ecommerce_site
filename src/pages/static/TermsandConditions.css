@@ -1,6 +1,9 @@
 .termsContainer {
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
   padding: 50px clamp(16px, 10vw, 270px);
   gap: 50px;
 }

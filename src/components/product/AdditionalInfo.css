@@ -20,7 +20,7 @@
 }
 
 .productAdditionalInfo {
-  padding: 0 120px;
+  padding: 0 clamp(16px, 7vw, 120px);
   margin: 8px 0 6px 0; /* tightened top and bottom spacing */
 }
 

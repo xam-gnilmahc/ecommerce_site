@@ -399,6 +399,22 @@
   }
 }
 
+/* laptops/tablets in landscape: the summary panel squeezes the form column,
+   so give the 3-field address row a 2-column layout before it gets tiny */
+@media (min-width: 992px) and (max-width: 1150px) {
+  .ck-row--3 {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .ck-left {
+    padding-inline: clamp(24px, 5vw, 60px);
+  }
+
+  .ck-right {
+    padding-inline: clamp(24px, 5vw, 60px);
+  }
+}
+
 @media (max-width: 640px) {
   .ck-row--3 {
     grid-template-columns: 1fr;

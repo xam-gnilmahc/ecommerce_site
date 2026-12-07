@@ -22,8 +22,7 @@ async function trackActivity(payload: TrackPayload): Promise<void> {
         keyword: payload.keyword || null,
       },
     ]);
-  } catch (err) {
-  }
+  } catch (err) {}
 }
 
 export async function trackSearch(
