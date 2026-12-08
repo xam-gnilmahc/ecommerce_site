@@ -8,7 +8,6 @@ const COLUMNS = [
     links: [
       { label: 'Terms & Conditions', to: '/terms' },
       { label: 'Privacy Policy', to: '/terms' },
-      { label: 'Website Accessibility', to: '/terms' },
       { label: 'About Us', to: '/about' },
     ],
   },

@@ -306,7 +306,7 @@ const Navbar = () => {
     // Only one right-hand panel at a time — close the bell panel if it is open.
     window.dispatchEvent(new CustomEvent('close-notifications'));
     if (!user) {
-      navigate('/cart');
+      navigate('/login');
       return;
     }
     setSearchOpen(false);
@@ -738,7 +738,14 @@ const Navbar = () => {
                           to={`/product/${item.product_id}`}
                           onClick={closeCartDrawer}
                         >
-                          {img ? <img src={img} alt={product.name || ''} /> : null}
+                          {img ? (
+                            <img
+                              src={img}
+                              alt={product.name || ''}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : null}
                         </Link>
 
                         <div className="cart-drawer__item-info">

@@ -199,7 +199,7 @@
 }
 
 .facet-price__dash {
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
   font-size: 12px;
 }
 
@@ -213,7 +213,7 @@
 .facet-price__hint {
   margin: 0;
   font-size: 11px;
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
 }
 
 .facet__clear {
@@ -348,7 +348,7 @@
 }
 
 .facets-drawer__title span {
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
 }
 
 .facets-drawer__close {

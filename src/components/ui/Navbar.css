@@ -155,7 +155,7 @@
   align-items: center;
   justify-content: center;
 
-  color: #757575;
+  color: #595959;
 
   cursor: pointer;
 
@@ -212,7 +212,7 @@
   font-size: 11px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #757575;
+  color: #595959;
 
   cursor: pointer;
   transition: color 0.15s ease;
@@ -320,7 +320,7 @@
 .notification-top span {
   font-size: 11px;
 
-  color: #9a9a9a;
+  color: #595959;
 
   white-space: nowrap;
 }
@@ -332,7 +332,7 @@
 
   line-height: 1.55;
 
-  color: #757575;
+  color: #595959;
 
   word-break: break-word;
 }
@@ -371,7 +371,7 @@
   margin: 0;
 
   font-size: 12px;
-  color: #757575;
+  color: #595959;
 }
 
 /* LOADING */
@@ -381,7 +381,7 @@
 
   text-align: center;
 
-  color: #757575;
+  color: #595959;
 
   font-size: 12px;
 }
@@ -566,7 +566,9 @@
 }
 
 .nav-menu__link:hover {
-  opacity: 0.55;
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .nav-menu__caret {
@@ -691,16 +693,17 @@
   margin-bottom: 12px;
 
   font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--muted, #757575);
+  color: var(--ink, #000);
 }
 
 .nav-filterpop__hint {
   margin: 0;
 
   font-size: 12px;
-  color: var(--muted, #757575);
+  color: var(--ink, #000);
 }
 
 /* facet options — row-wise multi-column layout, capped height with scroll */
@@ -762,6 +765,16 @@
 
 .nav-filterpop__apply:hover {
   background: var(--accent-hover, #262626);
+}
+
+/* hover/selection feedback in the category popup */
+.nav-filterpop .facet-check:hover .facet-check__label {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.nav-filterpop .facet-check:has(input:checked) .facet-check__label {
+  font-weight: 600;
 }
 
 .nav-submenu {
@@ -996,7 +1009,7 @@
 }
 
 .search-modal__icon {
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
   font-size: 18px;
   flex-shrink: 0;
 }
@@ -1014,7 +1027,7 @@
 }
 
 .search-modal__bar input::placeholder {
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
 }
 
 .search-modal__close {
@@ -1071,7 +1084,7 @@
   background: transparent;
   border: none;
 
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1152,7 +1165,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
 }
 
 @media (max-width: 900px) {
@@ -1361,7 +1374,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
 
   animation: cartDrawerFadeIn 0.3s ease both;
 }
@@ -1575,7 +1588,7 @@
   background: transparent;
   border: none;
 
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
   font-size: 11px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1590,7 +1603,7 @@
 }
 
 .cart-drawer__remove:disabled {
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
   cursor: default;
   opacity: 0.55;
 }
@@ -1632,7 +1645,7 @@
   font-size: 11px;
   line-height: 1.5;
 
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
 }
 
 .cart-drawer__checkout {
@@ -1778,7 +1791,7 @@
 }
 
 .profile-menu button svg {
-  color: #757575;
+  color: #595959;
   transition: color 0.14s ease;
 }
 
@@ -1850,7 +1863,7 @@
   font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted, #757575);
+  color: var(--muted, #595959);
 }
 
 .mobile-close {

@@ -122,7 +122,7 @@
   margin: 0;
 
   font-size: 13px;
-  color: #757575;
+  color: #595959;
 }
 
 /* Qty box */
@@ -402,7 +402,7 @@
 .cart-also-price {
   margin: 0;
   font-size: 13px;
-  color: #757575;
+  color: #595959;
 }
 
 /* ─── EMPTY ──────────────────────────────────── */
@@ -433,7 +433,7 @@
 .empty-cart p {
   margin: 0 0 18px;
   font-size: 14px;
-  color: #757575;
+  color: #595959;
 }
 
 .empty-cart-btn {
@@ -475,6 +475,14 @@
 
   .cart-also-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* mid-size laptops in two-column mode: cap the summary so the item row
+   (img + name + qty + remove + price) never collapses the name column */
+@media (min-width: 992px) and (max-width: 1150px) {
+  .cart-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
   }
 }
 
