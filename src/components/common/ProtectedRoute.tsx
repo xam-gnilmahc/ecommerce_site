@@ -12,9 +12,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
 
   if (authLoading) return null;
 
-  // AUDIT-ONLY: bypass auth so responsive layout can be inspected; revert before commit
-  return <>{children}</>;
-  // return user ? <>{children}</> : <Navigate to="/login" replace />;
+  return user ? <>{children}</> : <Navigate to="/login" replace />;
 };
 
 export default ProtectedRoute;

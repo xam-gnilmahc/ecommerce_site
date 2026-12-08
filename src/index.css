@@ -17,7 +17,7 @@
   --ink: #000000;
   --ink-secondary: #000000;
   --text: #000000;
-  --muted: #757575;
+  --muted: #595959;
   --bg: #ffffff;
   --surface: #ffffff;
   --surface-tint: #fafafa;
@@ -42,7 +42,7 @@
   /* legacy aliases */
   --ck-black: #000000;
   --ck-off: #fafafa;
-  --ck-muted: #757575;
+  --ck-muted: #595959;
 
   /* ── SHAPE & DEPTH ── */
   --radius-sm: 0px;
@@ -92,6 +92,40 @@ html {
 
 body {
   min-width: 320px;
+}
+
+/* ── ACCESSIBILITY: visible focus for keyboard users ── */
+:focus-visible {
+  outline: 2px solid var(--ink, #000);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--ink, #000);
+  outline-offset: 2px;
+}
+
+/* ── ACCESSIBILITY: skip-to-content link ── */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  padding: 8px 16px;
+  background: var(--ink, #000);
+  color: #ffffff;
+  z-index: 10000;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 0;
 }
 
 img,
@@ -224,7 +258,7 @@ h6 {
 }
 
 p {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--ink);
   margin: 0;

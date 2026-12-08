@@ -28,6 +28,7 @@ const root = ReactDOM.createRoot(document.getElementById('root') as HTMLElement)
 root.render(
   <QueryClientProvider client={queryClient}>
     <BrowserRouter>
+      <a href="#main-content" className="skip-link">Skip to content</a>
       <OAuthErrorCatcher />
       <CookiesProvider>
         <ScrollToTop>
