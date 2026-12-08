@@ -59,7 +59,14 @@ const ProductImageGallery = ({ images = [], productName = '', bannerUrl = '' }) 
       {/* Main Image */}
       <div className={`pig-main ${allImages.length <= 1 ? 'pig-main--full' : ''}`}>
         <div className="pig-main-image">
-          <img src={currentSrc} alt={productName} draggable={false} className="pig-img" loading="lazy" decoding="async" />
+          <img
+            src={currentSrc}
+            alt={productName}
+            draggable={false}
+            className="pig-img"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
 
         {/* Nav Arrows */}

@@ -34,7 +34,16 @@ const RafflePage = lazy(() => import('./pages/raffle/RafflePage'));
 const AddAddress = lazy(() => import('./pages/address/AddAddress'));
 
 const RouteFallback = () => (
-  <div style={{ padding: '40px 20px', textAlign: 'center', color: '#595959', fontSize: '12px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+  <div
+    style={{
+      padding: '40px 20px',
+      textAlign: 'center',
+      color: '#595959',
+      fontSize: '12px',
+      letterSpacing: '0.06em',
+      textTransform: 'uppercase',
+    }}
+  >
     Loading…
   </div>
 );
@@ -60,7 +69,8 @@ const RoutesComponent = () => {
       '/raffles': 'Raffles — UOM',
     };
     const base = 'UOM Store';
-    document.title = titles[pathname] || (pathname.startsWith('/product/') ? 'Product — UOM' : base);
+    document.title =
+      titles[pathname] || (pathname.startsWith('/product/') ? 'Product — UOM' : base);
   }, [pathname]);
 
   return (

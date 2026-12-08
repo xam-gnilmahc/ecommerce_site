@@ -738,7 +738,14 @@ const Navbar = () => {
                           to={`/product/${item.product_id}`}
                           onClick={closeCartDrawer}
                         >
-                          {img ? <img src={img} alt={product.name || ''} loading="lazy" decoding="async" /> : null}
+                          {img ? (
+                            <img
+                              src={img}
+                              alt={product.name || ''}
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ) : null}
                         </Link>
 
                         <div className="cart-drawer__item-info">
