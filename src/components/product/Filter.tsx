@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import useFocusTrap from '../../hooks/useFocusTrap';
 import './Filter.css';
 
 const AVAILABILITY = [
@@ -38,6 +39,8 @@ const Filters = ({
   const [priceMax, setPriceMax] = useState('');
 
   const drawerRef = useRef<HTMLDivElement>(null);
+
+  useFocusTrap(drawerRef, drawerOpen);
 
   const current = { ...EMPTY_FILTERS, ...(filters || {}) };
 

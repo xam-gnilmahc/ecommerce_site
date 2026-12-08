@@ -128,6 +128,19 @@ a:focus-visible {
   top: 0;
 }
 
+/* visually hidden, still announced by screen readers (headings, helper text) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 img,
 svg,
 canvas {
@@ -195,7 +208,7 @@ a:active,
 a:hover *,
 button:hover,
 button:hover * {
-  text-decoration: none;
+  text-decoration: none !important;
 }
 
 a:hover,

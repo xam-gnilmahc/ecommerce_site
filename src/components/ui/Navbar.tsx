@@ -12,13 +12,17 @@ import { useProducts, useRecentlyViewedProducts } from '../../tanstack/products.
 import { useSearchProducts } from '../../tanstack/search.ts';
 import { useBrandOptions } from '../../tanstack/filters.ts';
 import { SUPABASE_STORAGE_URL } from '../../utils/supabaseStorage';
+import useFocusTrap from '../../hooks/useFocusTrap';
 
 import { FaChevronDown, FaBoxOpen, FaCog, FaSignOutAlt } from 'react-icons/fa';
+import Skeleton from 'react-loading-skeleton';
+import 'react-loading-skeleton/dist/skeleton.css';
 import { FiSearch, FiX, FiMinus, FiPlus, FiShoppingBag, FiUser } from 'react-icons/fi';
 
 import logo from '../cart/assets/logo.png';
 import NavbarBell from './NavbarBell';
 import './Navbar.css';
+import '../product/Filter.css';
 
 const VISITOR_COOKIE_OPTIONS = {
   path: '/',
@@ -83,25 +87,31 @@ const Navbar = () => {
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [navHeight, setNavHeight] = useState(0);
 
-  // navbar category hover → left-side filter popup
-  const [catPopup, setCatPopup] = useState(null);
+  // navbar category hover → left-side filter popup (one panel for the whole
+  // menu, so switching category never unmounts it)
+  const [catPopup, setCatPopup] = useState<string | null>(null);
   const [catFacets, setCatFacets] = useState({ cat: '', brands: [], min: '', max: '', avail: [] });
-  const catCloseTimer = useRef(null);
+  const catCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const catOpenTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // brands for the chosen category — updates when the user picks a different
-  // category in the popup; falls back to the hovered nav item
-  const activeBrandTerm = catFacets.cat
-    ? catFacets.cat.toLowerCase()
-    : catPopup && catPopup !== 'Shop All'
-      ? catPopup.toLowerCase()
-      : '';
-  const { data: apiBrands = [], isPending: brandsPending } = useBrandOptions(activeBrandTerm);
+  // brands for the category currently shown in the popup
+  const activeBrandTerm = catFacets.cat ? catFacets.cat.toLowerCase() : '';
+  const { data: apiBrands = [], isPending: brandsPending } = useBrandOptions(activeBrandTerm, {
+    // 5,000 product rows are only worth fetching once the filter popup is open
+    enabled: !!catPopup,
+  });
   const brandOptions = apiBrands;
 
   // search modal data — all products grid + recently viewed + live results
-  const { data: allProducts = [] } = useProducts();
-  const { data: recentProducts = [] } = useRecentlyViewedProducts(visitor?.product_ids);
-  const { data: liveResults = [], status: liveStatus } = useSearchProducts(debouncedSearch);
+  // "All" in the search modal only needs a handful of products
+  const { data: allProducts = [] } = useProducts('Apple', { enabled: searchOpen, limit: 8 });
+  // only the search modal shows these, so don't fetch them on every page
+  const { data: recentProducts = [] } = useRecentlyViewedProducts(visitor?.product_ids, {
+    enabled: searchOpen,
+  });
+  const { data: liveResults = [], status: liveStatus } = useSearchProducts(debouncedSearch, {
+    limit: 8,
+  });
 
   // cart drawer data
   const { data: cartItems = [], isLoading: cartLoading } = useCartItems(user?.id);
@@ -130,6 +140,9 @@ const Navbar = () => {
   const searchRef = useRef(null);
   const searchPanelRef = useRef(null);
   const searchInputRef = useRef(null);
+  const cartDrawerRef = useRef<HTMLDivElement>(null);
+  // true while a search submit is taking us to the results page
+  const searchSubmittedRef = useRef(false);
 
   const { data: totalCart } = useCartTotal(user?.id);
 
@@ -157,22 +170,59 @@ const Navbar = () => {
       if (!inSearchButton && !inSearchPanel && !isSearchToggle) {
         setSearchOpen(false);
       }
+      // the header sits above the panel's scrim, so a click on Search / Bag /
+      // the logo must dismiss the panel instead of leaving it open
+      const inCatMenu = e.target.closest?.('.nav-menu');
+      const inCatPanel = e.target.closest?.('.nav-filterpop');
+      if (!inCatMenu && !inCatPanel) {
+        closeCatPopup();
+      }
     };
 
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+    // closeCatPopup only touches refs and state setters, both stable
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // keep the panel aligned under the header when it changes height or the
+  // window is resized (the header is sticky on the home page)
   useEffect(() => {
-    if (navRef.current) {
-      setNavHeight(navRef.current.offsetHeight);
-    }
+    const el = navRef.current;
+    if (!el) return;
+    const measure = () => setNavHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
   }, []);
+
+  // Registered before the modal's own autofocus below, so the trap remembers what
+  // was focused (the trigger) and can hand focus back when the modal closes.
+  useFocusTrap(searchPanelRef, searchOpen, {
+    // a submitted search navigates away, so don't hand focus back to the icon
+    restoreFocus: () => !searchSubmittedRef.current,
+  });
+  useFocusTrap(cartDrawerRef, cartOpen);
 
   useEffect(() => {
     if (searchOpen && searchInputRef.current) {
       searchInputRef.current.focus();
     }
+  }, [searchOpen]);
+
+  // close the search modal on Escape (the cart drawer has its own handler below)
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSearchOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
   }, [searchOpen]);
 
   // lock body scroll while a full modal/drawer is open
@@ -209,47 +259,96 @@ const Navbar = () => {
     return () => window.removeEventListener('close-cart-drawer', closeCart);
   }, []);
 
-  // clear hover popup timer on unmount
+  // clear both hover timers on unmount
   useEffect(() => {
     return () => {
       if (catCloseTimer.current) clearTimeout(catCloseTimer.current);
+      if (catOpenTimer.current) clearTimeout(catOpenTimer.current);
     };
   }, []);
 
-  const openCatPopup = (label) => {
+  const clearCatClose = () => {
     if (catCloseTimer.current) {
       clearTimeout(catCloseTimer.current);
       catCloseTimer.current = null;
     }
-    setCatPopup((prev) => {
-      if (prev !== label) {
-        setCatFacets({
-          cat: label === 'Shop All' ? '' : label,
-          brands: [],
-          min: '',
-          max: '',
-          avail: [],
-        });
-      }
-      return label;
-    });
   };
 
+  const clearCatOpen = () => {
+    if (catOpenTimer.current) {
+      clearTimeout(catOpenTimer.current);
+      catOpenTimer.current = null;
+    }
+  };
+
+  // show the panel for a category. Only the brand list is category-specific,
+  // so price / availability the user already typed survive a category switch.
+  const showCatPopup = (label: string) => {
+    clearCatOpen();
+    const nextCat = label === 'Shop All' ? '' : label;
+    setCatPopup(label);
+    setCatFacets((f) => (f.cat === nextCat ? f : { ...f, cat: nextCat, brands: [] }));
+  };
+
+  // hover opens after a short intent delay, so merely crossing the menu on the
+  // way to Search does not flash a full-height panel + scrim over the page
+  const openCatPopup = (label: string) => {
+    clearCatClose();
+    clearCatOpen();
+    if (catPopup) {
+      showCatPopup(label);
+      return;
+    }
+    catOpenTimer.current = setTimeout(() => {
+      catOpenTimer.current = null;
+      showCatPopup(label);
+    }, 120);
+  };
+
+  // moving between the navbar and the panel crosses a small gap: keep it open
+  // long enough to make the trip
   const scheduleCatClose = () => {
-    if (catCloseTimer.current) clearTimeout(catCloseTimer.current);
+    clearCatOpen();
+    clearCatClose();
     catCloseTimer.current = setTimeout(() => {
       setCatPopup(null);
       catCloseTimer.current = null;
-    }, 250);
+    }, 220);
   };
 
   const closeCatPopup = () => {
-    if (catCloseTimer.current) {
-      clearTimeout(catCloseTimer.current);
-      catCloseTimer.current = null;
-    }
+    clearCatOpen();
+    clearCatClose();
     setCatPopup(null);
   };
+
+  // the panel is a page-level overlay: close it when the route changes
+  useEffect(() => {
+    closeCatPopup();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, location.search]);
+
+  // it only exists at desktop widths — close it when the mobile header takes over
+  useEffect(() => {
+    if (!catPopup) return;
+    const onResize = () => {
+      if (window.innerWidth <= 900) closeCatPopup();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catPopup]);
+
+  // Escape closes it from anywhere, including from a price input inside it
+  useEffect(() => {
+    if (!catPopup) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeCatPopup();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [catPopup]);
 
   const toggleCatFacet = (key, value) => {
     setCatFacets((f) => ({
@@ -258,10 +357,9 @@ const Navbar = () => {
     }));
   };
 
-  const applyCatFilters = (item) => {
+  const applyCatFilters = () => {
     const params = new URLSearchParams();
-    const chosenCategory = catFacets.cat || (item.label === 'Shop All' ? '' : item.label);
-    if (chosenCategory) params.set('q', chosenCategory.toLowerCase());
+    if (catFacets.cat) params.set('q', catFacets.cat.toLowerCase());
     if (catFacets.brands.length) params.set('brand', catFacets.brands.join(','));
     if (catFacets.min !== '') params.set('min', catFacets.min);
     if (catFacets.max !== '') params.set('max', catFacets.max);
@@ -275,14 +373,16 @@ const Navbar = () => {
     setMobileMenuOpen((prev) => !prev);
   };
 
-  const handleSearch = (e) => {
-    if (e.key === 'Enter') {
-      const value = search.trim();
-      if (!value) return;
-      navigate(`/search?q=${encodeURIComponent(value)}`);
-      setSearchOpen(false);
-      setMobileMenuOpen(false);
-    }
+  // Enter in the search box submits this form: close the modal, then go to results
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const value = search.trim();
+    if (!value) return;
+    searchSubmittedRef.current = true;
+    setSearchOpen(false);
+    setMobileMenuOpen(false);
+    setDebouncedSearch('');
+    navigate(`/search?q=${encodeURIComponent(value)}`);
   };
 
   const closeSearch = () => {
@@ -291,6 +391,7 @@ const Navbar = () => {
 
   // always open the modal with an empty search box
   const openSearch = () => {
+    searchSubmittedRef.current = false;
     setSearch('');
     setDebouncedSearch('');
     setSearchOpen(true);
@@ -348,135 +449,132 @@ const Navbar = () => {
     </button>
   );
 
-  // left-side filter popup — brand / price / availability (like the filter drawer)
-  const renderCatPopup = (item) => (
-    <>
-      <div className="nav-filterpop-overlay" onClick={closeCatPopup} />
-      <div
-        className="nav-filterpop"
-        style={{ top: navHeight || 59, height: `calc(100dvh - ${navHeight || 59}px)` }}
-        onMouseEnter={() => openCatPopup(item.label)}
-        onMouseLeave={scheduleCatClose}
-      >
-        <div className="nav-filterpop__head">
-          <p className="nav-filterpop__title">{item.label}</p>
-          <button type="button" className="nav-filterpop__close" onClick={closeCatPopup}>
-            Close
-          </button>
+  // left-side filter popup — brand / price / availability (like the filter drawer).
+  // Rendered once, outside the nav items, so choosing a category or moving
+  // between nav items never unmounts it mid-edit.
+  const renderCatFilters = () => (
+    <div
+      className="nav-filterpop"
+      role="group"
+      aria-label={`${catFacets.cat || 'All products'} filters`}
+      style={{ top: navHeight || 56, height: `calc(100dvh - ${navHeight || 56}px)` }}
+      onMouseEnter={clearCatClose}
+      onMouseLeave={scheduleCatClose}
+    >
+      <div className="nav-filterpop__head">
+        <p className="nav-filterpop__title">{catFacets.cat || 'Shop All'}</p>
+        <button type="button" className="nav-filterpop__close" onClick={closeCatPopup}>
+          Close
+        </button>
+      </div>
+
+      <div className="nav-filterpop__body">
+        <div className="nav-filterpop__group">
+          <span className="nav-filterpop__label">Category</span>
+          <div className="facet__list">
+            {FILTER_CATEGORIES.map((c) => (
+              <label className="facet-check" key={c}>
+                <input
+                  type="radio"
+                  name="navfilter-category"
+                  checked={catFacets.cat === c}
+                  onChange={() =>
+                    setCatFacets((f) => (f.cat === c ? f : { ...f, cat: c, brands: [] }))
+                  }
+                />
+                <span className="facet-check__box" aria-hidden="true" />
+                <span className="facet-check__label">{c}</span>
+              </label>
+            ))}
+          </div>
         </div>
 
-        <div className="nav-filterpop__body">
-          <div className="nav-filterpop__group">
-            <span className="nav-filterpop__label">Category</span>
+        <div className="nav-filterpop__group">
+          <span className="nav-filterpop__label">Brand</span>
+          {brandsPending ? (
+            <p className="nav-filterpop__hint">Loading brands…</p>
+          ) : brandOptions.length === 0 ? (
+            <p className="nav-filterpop__hint">No brands for this category</p>
+          ) : (
             <div className="facet__list">
-              {FILTER_CATEGORIES.map((c) => (
-                <label className="facet-check" key={c}>
-                  <input
-                    type="radio"
-                    name="navfilter-category"
-                    checked={catFacets.cat === c}
-                    onChange={() =>
-                      setCatFacets((f) => (f.cat === c ? f : { ...f, cat: c, brands: [] }))
-                    }
-                  />
-                  <span className="facet-check__box" aria-hidden="true" />
-                  <span className="facet-check__label">{c}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="nav-filterpop__group">
-            <span className="nav-filterpop__label">Brand</span>
-            {brandsPending ? (
-              <p className="nav-filterpop__hint">Loading brands…</p>
-            ) : brandOptions.length === 0 ? (
-              <p className="nav-filterpop__hint">No brands for this category</p>
-            ) : (
-              <div className="facet__list">
-                {brandOptions.map((b) => (
-                  <label className="facet-check" key={b}>
-                    <input
-                      type="checkbox"
-                      checked={catFacets.brands.includes(b)}
-                      onChange={() => toggleCatFacet('brands', b)}
-                    />
-                    <span className="facet-check__box" aria-hidden="true" />
-                    <span className="facet-check__label">{b}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-          </div>
-
-          <div className="nav-filterpop__group">
-            <span className="nav-filterpop__label">Price</span>
-            <div className="facet-price__inputs">
-              <label className="facet-price__field">
-                <span>$</span>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="Min"
-                  value={catFacets.min}
-                  onChange={(e) => setCatFacets((f) => ({ ...f, min: e.target.value }))}
-                  aria-label="Min price"
-                />
-              </label>
-              <span className="facet-price__dash">–</span>
-              <label className="facet-price__field">
-                <span>$</span>
-                <input
-                  type="number"
-                  min="0"
-                  placeholder="Max"
-                  value={catFacets.max}
-                  onChange={(e) => setCatFacets((f) => ({ ...f, max: e.target.value }))}
-                  aria-label="Max price"
-                />
-              </label>
-            </div>
-          </div>
-
-          <div className="nav-filterpop__group">
-            <span className="nav-filterpop__label">Availability</span>
-            <div className="facet__list">
-              {[
-                { value: 'in', label: 'In stock' },
-                { value: 'out', label: 'Out of stock' },
-              ].map((opt) => (
-                <label className="facet-check" key={opt.value}>
+              {brandOptions.map((b) => (
+                <label className="facet-check" key={b}>
                   <input
                     type="checkbox"
-                    checked={catFacets.avail.includes(opt.value)}
-                    onChange={() => toggleCatFacet('avail', opt.value)}
+                    checked={catFacets.brands.includes(b)}
+                    onChange={() => toggleCatFacet('brands', b)}
                   />
                   <span className="facet-check__box" aria-hidden="true" />
-                  <span className="facet-check__label">{opt.label}</span>
+                  <span className="facet-check__label">{b}</span>
                 </label>
               ))}
             </div>
+          )}
+        </div>
+
+        <div className="nav-filterpop__group">
+          <span className="nav-filterpop__label">Price</span>
+          <div className="facet-price__inputs">
+            <label className="facet-price__field">
+              <span>$</span>
+              <input
+                type="number"
+                min="0"
+                placeholder="Min"
+                value={catFacets.min}
+                onChange={(e) => setCatFacets((f) => ({ ...f, min: e.target.value }))}
+                aria-label="Min price"
+              />
+            </label>
+            <span className="facet-price__dash">–</span>
+            <label className="facet-price__field">
+              <span>$</span>
+              <input
+                type="number"
+                min="0"
+                placeholder="Max"
+                value={catFacets.max}
+                onChange={(e) => setCatFacets((f) => ({ ...f, max: e.target.value }))}
+                aria-label="Max price"
+              />
+            </label>
           </div>
         </div>
 
-        <div className="nav-filterpop__foot">
-          <button
-            type="button"
-            className="nav-filterpop__clear"
-            onClick={() => setCatFacets({ cat: '', brands: [], min: '', max: '', avail: [] })}
-          >
-            Clear all
-          </button>
-          <button
-            type="button"
-            className="nav-filterpop__apply"
-            onClick={() => applyCatFilters(item)}
-          >
-            Apply
-          </button>
+        <div className="nav-filterpop__group">
+          <span className="nav-filterpop__label">Availability</span>
+          <div className="facet__list">
+            {[
+              { value: 'in', label: 'In stock' },
+              { value: 'out', label: 'Out of stock' },
+            ].map((opt) => (
+              <label className="facet-check" key={opt.value}>
+                <input
+                  type="checkbox"
+                  checked={catFacets.avail.includes(opt.value)}
+                  onChange={() => toggleCatFacet('avail', opt.value)}
+                />
+                <span className="facet-check__box" aria-hidden="true" />
+                <span className="facet-check__label">{opt.label}</span>
+              </label>
+            ))}
+          </div>
         </div>
       </div>
-    </>
+
+      <div className="nav-filterpop__foot">
+        <button
+          type="button"
+          className="nav-filterpop__clear"
+          onClick={() => setCatFacets({ cat: '', brands: [], min: '', max: '', avail: [] })}
+        >
+          Clear all
+        </button>
+        <button type="button" className="nav-filterpop__apply" onClick={applyCatFilters}>
+          Apply
+        </button>
+      </div>
+    </div>
   );
 
   /* ── Minimal checkout header (logo + bag only) ── */
@@ -508,15 +606,22 @@ const Navbar = () => {
                   key={item.label}
                   className="nav-cat"
                   onMouseEnter={() => openCatPopup(item.label)}
-                  onMouseLeave={scheduleCatClose}
+                  onFocus={() => showCatPopup(item.label)}
                 >
-                  <NavLink to={item.to} className="nav-menu__link" onClick={closeCatPopup}>
+                  <NavLink
+                    to={item.to}
+                    className="nav-menu__link"
+                    onClick={closeCatPopup}
+                    aria-haspopup="true"
+                    aria-expanded={catPopup === item.label}
+                  >
                     {item.label}
                   </NavLink>
-                  {catPopup === item.label && renderCatPopup(item)}
                 </div>
               ))}
             </nav>
+            {/* rendered inside the header so Tab reaches it from the menu */}
+            {catPopup && renderCatFilters()}
           </div>
 
           {/* CENTER — logo */}
@@ -608,6 +713,11 @@ const Navbar = () => {
         </div>
       </div>
 
+      {/* CATEGORY HOVER PANEL SCRIM (one instance, shared by every nav item) */}
+      {catPopup && (
+        <div className="nav-filterpop-overlay" onClick={closeCatPopup} aria-hidden="true" />
+      )}
+
       {/* SEARCH MODAL (works on desktop + mobile) */}
       {searchOpen && (
         <div className="search-modal">
@@ -619,16 +729,15 @@ const Navbar = () => {
             role="dialog"
             aria-modal="true"
           >
-            <div className="search-modal__bar">
+            <form className="search-modal__bar" role="search" onSubmit={handleSearch}>
               <FiSearch className="search-modal__icon" aria-hidden="true" />
               <input
                 ref={searchInputRef}
                 type="text"
                 placeholder="Search"
+                aria-label="Search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                onKeyDown={handleSearch}
-                autoFocus
               />
               <button
                 type="button"
@@ -638,7 +747,7 @@ const Navbar = () => {
               >
                 <FiX size={18} />
               </button>
-            </div>
+            </form>
 
             <div className="search-modal__body">
               {!isTyping && recentProducts.length > 0 && (
@@ -680,7 +789,7 @@ const Navbar = () => {
                     <h4>Results</h4>
                   </div>
                   <div className="search-modal__grid">
-                    {liveResults.slice(0, 12).map((product) => (
+                    {liveResults.map((product) => (
                       <ProductCard key={`result-${product.id}`} product={product} />
                     ))}
                   </div>
@@ -697,7 +806,13 @@ const Navbar = () => {
       {cartOpen && (
         <>
           <div className="cart-drawer__backdrop" onClick={closeCartDrawer} aria-hidden="true" />
-          <div className="cart-drawer" role="dialog" aria-modal="true" aria-label="Cart">
+          <div
+            className="cart-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Cart"
+            ref={cartDrawerRef}
+          >
             <div className="cart-drawer__bar">
               <span className="cart-drawer__title">
                 Bag {totalCart > 0 && <span className="cart-drawer__count">{totalCart}</span>}
@@ -713,7 +828,11 @@ const Navbar = () => {
             </div>
             <div className="cart-drawer__body">
               {cartLoading ? (
-                <p className="cart-drawer__hint">Loading…</p>
+                <div className="cart-drawer__skeleton">
+                  <Skeleton height={72} />
+                  <Skeleton height={72} />
+                  <Skeleton height={72} />
+                </div>
               ) : cartItems.length === 0 ? (
                 <div className="cart-drawer__empty">
                   <p className="cart-drawer__hint">Your bag is empty</p>

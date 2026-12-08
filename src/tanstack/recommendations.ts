@@ -1,7 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../supaBaseClient';
 
-export const useUserRecommendations = (userId: string | undefined) => {
+export const useUserRecommendations = (
+  userId: string | undefined,
+  options: { enabled?: boolean } = {}
+) => {
   return useQuery({
     queryKey: ['recommendations', userId],
     queryFn: async () => {
@@ -40,6 +43,6 @@ export const useUserRecommendations = (userId: string | undefined) => {
 
       return ordered;
     },
-    enabled: !!userId,
+    enabled: !!userId && options.enabled !== false,
   });
 };

@@ -2,16 +2,26 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '../supaBaseClient';
 import { Product } from '../types/products';
 
-export const useProducts = (brand = 'Apple') => {
+type UseProductsOptions = {
+  // keep the query idle until the UI that needs it is actually on screen
+  enabled?: boolean;
+  // stop paging once this many rows are in — the search modal only shows a handful
+  limit?: number;
+};
+
+export const useProducts = (brand = 'Apple', options: UseProductsOptions = {}) => {
+  const { enabled = true, limit } = options;
+
   return useQuery({
-    queryKey: ['products', brand],
+    queryKey: ['products', brand, limit ?? 'all'],
+    enabled,
     queryFn: async () => {
       let allProducts: Product[] = [];
-      let batchSize = 1000;
+      const batchSize = limit ? Math.min(1000, limit) : 1000;
       let start = 0;
       let hasMore = true;
 
-      while (hasMore) {
+      while (hasMore && (!limit || allProducts.length < limit)) {
         const { data, error } = await supabase
           .from('products')
           .select('*', { count: 'exact' })
@@ -72,7 +82,10 @@ export const useBestSellingProducts = () => {
   });
 };
 
-export const useRecentlyViewedProducts = (productIds: string[] | undefined) => {
+export const useRecentlyViewedProducts = (
+  productIds: string[] | undefined,
+  options: UseProductsOptions = {}
+) => {
   return useQuery({
     queryKey: ['products', 'recently-viewed', productIds],
     queryFn: async () => {
@@ -84,7 +97,7 @@ export const useRecentlyViewedProducts = (productIds: string[] | undefined) => {
       const reversed = [...numericIds].reverse();
       return reversed.map((id) => data.find((p) => p.id === id)).filter(Boolean);
     },
-    enabled: !!productIds && productIds.length > 0,
+    enabled: !!productIds && productIds.length > 0 && options.enabled !== false,
   });
 };
 

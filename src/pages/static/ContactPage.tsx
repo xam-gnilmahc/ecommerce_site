@@ -40,19 +40,37 @@ const ContactPage: React.FC = () => {
   const [message, setMessage] = useState('');
   const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) return;
+    if (!name.trim() || !email.trim() || !message.trim() || sending) return;
 
     setSending(true);
-    // simulate sending — wire this to your backend / email service later
-    setTimeout(() => {
-      setSending(false);
-      toast.success(`Thanks ${name.split(' ')[0]}! We'll get back to you soon.`);
+    try {
+      // Netlify Forms — the matching static form is public/__forms.html, which is
+      // what Netlify detects at deploy time. Submissions land in the site's
+      // Forms dashboard (and any notification email configured there).
+      const res = await fetch('/__forms.html', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          'form-name': 'contact',
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          company: '',
+        }).toString(),
+      });
+      if (!res.ok) throw new Error(`contact form failed: ${res.status}`);
+
+      toast.success(`Thanks ${name.trim().split(' ')[0]}! We'll get back to you soon.`);
       setName('');
       setEmail('');
       setMessage('');
-    }, 800);
+    } catch {
+      toast.error('Sorry, that did not send. Please email support@uom.store.');
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -88,6 +106,16 @@ const ContactPage: React.FC = () => {
             <h2 className="ct-section-title">Send us a message</h2>
 
             <form onSubmit={handleSubmit}>
+              {/* spam honeypot — hidden from people, filled in by bots */}
+              <input
+                type="text"
+                name="company"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+              />
+
               <div className="ct-field-row">
                 <label className="ct-field">
                   Your name
@@ -95,6 +123,7 @@ const ContactPage: React.FC = () => {
                     type="text"
                     value={name}
                     placeholder="John Carter"
+                    autoComplete="name"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
                     required
                   />
@@ -105,6 +134,7 @@ const ContactPage: React.FC = () => {
                     type="email"
                     value={email}
                     placeholder="john@example.com"
+                    autoComplete="email"
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setEmail(e.target.value)}
                     required
                   />

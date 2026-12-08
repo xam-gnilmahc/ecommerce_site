@@ -80,7 +80,7 @@
 }
 
 .aiTabs p:not(.aiActive):hover::after {
-  width: 100%;
+  width: 0;
 }
 
 /* Tab1 - Description */

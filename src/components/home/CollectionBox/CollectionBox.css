@@ -106,7 +106,7 @@
 }
 
 .col-link a:hover::after {
-  width: 100%;
+  width: 40%;
 }
 
 /* RESPONSIVE */

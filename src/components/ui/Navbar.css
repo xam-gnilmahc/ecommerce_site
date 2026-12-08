@@ -219,7 +219,7 @@
 }
 
 .notification-mark:hover {
-  text-decoration: underline;
+  text-decoration: none;
 }
 
 /* LIST */
@@ -567,8 +567,7 @@
 
 .nav-menu__link:hover {
   opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  text-decoration: none;
 }
 
 .nav-menu__caret {
@@ -605,6 +604,13 @@
 /* home: navbar goes solid white (like the popup) while open, not see-through */
 .navBar.navBar--overlay.navBar--catopen:not(.fixed):not(.is-stuck) {
   background: #ffffff;
+}
+
+/* keep the header above the popup's scrim: the scrim starts at the top of the
+   viewport, so without this every header control (logo, Search, Bag) was blurred
+   and a click on it only dismissed the panel. */
+.navBar.navBar--catopen {
+  z-index: 1400;
 }
 
 .nav-filterpop-overlay {
@@ -769,8 +775,7 @@
 
 /* hover/selection feedback in the category popup */
 .nav-filterpop .facet-check:hover .facet-check__label {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration: none;
 }
 
 .nav-filterpop .facet-check:has(input:checked) .facet-check__label {

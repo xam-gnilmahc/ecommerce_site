@@ -76,13 +76,22 @@ const Products = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.key]);
 
+  // When a search or a navbar filter drives the page, the default feeds are never
+  // shown — keep them idle instead of downloading the whole Apple catalogue alongside.
+  const isSearchFeed = !!searchQuery || hasApiFilters;
+
   // TanStack Query hooks
-  const { data: products = EMPTY_LIST, isLoading: productsLoading } = useProducts();
+  const { data: products = EMPTY_LIST, isLoading: productsLoading } = useProducts('Apple', {
+    enabled: !isSearchFeed,
+  });
   const { data: recommendations = EMPTY_LIST, isLoading: recLoading } = useUserRecommendations(
-    user?.id
+    user?.id,
+    { enabled: !isSearchFeed }
   );
   const { data: recentlyViewed = EMPTY_LIST, isLoading: recentlyViewedLoading } =
-    useRecentlyViewedProducts(cookieProductIds.length > 0 ? cookieProductIds : undefined);
+    useRecentlyViewedProducts(cookieProductIds.length > 0 ? cookieProductIds : undefined, {
+      enabled: !isSearchFeed,
+    });
   const { data: searchResults, status: searchStatus } = useSearchProducts(searchQuery || '');
   // navbar popup filters → hit the API with search + brand + price in one query
   const { data: apiFilteredResults, status: apiFilteredStatus } = useFilteredProducts({
@@ -397,6 +406,10 @@ const Products = () => {
 
   return (
     <div className="shopDetails">
+      <h1 className="sr-only">
+        {searchQuery ? `Search results for “${searchQuery}”` : 'Shop all products'}
+      </h1>
+
       <Filters
         key={location.key}
         filters={filters}
