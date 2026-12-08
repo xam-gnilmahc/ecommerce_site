@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import Skeleton from 'react-loading-skeleton';
 import toast from 'react-hot-toast';
 import { useAuth } from '../../context/authContext';
@@ -8,7 +9,7 @@ import { SUPABASE_STORAGE_URL } from '../../utils/supabaseStorage';
 import './Animation.css';
 import './checkout.css';
 import { useCartItems } from '../../tanstack/cart.ts';
-import { usePlaceOrder } from '../../tanstack/orders.ts';
+import { usePlaceOrder, usePlaceOrderSingle } from '../../tanstack/orders.ts';
 import { trackPurchase } from '../../tanstack/tracking.ts';
 import { ExpressCheckout } from '../../features/expressCheckout';
 import type { ExpressAuthorization } from '../../features/expressCheckout';
@@ -16,8 +17,19 @@ import type { ExpressAuthorization } from '../../features/expressCheckout';
 const Checkout = () => {
   const { user } = useAuth();
   const placeOrderMutation = usePlaceOrder();
+  const placeSingleOrderMutation = usePlaceOrderSingle();
+  const queryClient = useQueryClient();
 
   const { data: cart = [], isLoading: loading } = useCartItems(user?.id);
+
+  // "Checkout this item" from the bag: ?item=<cart item id> checks out that row
+  // only and leaves the rest of the bag untouched.
+  const [searchParams] = useSearchParams();
+  const itemParam = searchParams.get('item');
+  const singleItem = itemParam
+    ? cart.find((cartItem) => String(cartItem.id) === itemParam)
+    : undefined;
+  const items = singleItem ? [singleItem] : cart;
 
   const email = user?.email || '';
   const [firstName, setFirstName] = useState('');
@@ -69,7 +81,7 @@ const Checkout = () => {
     })();
   }, [user?.id]);
 
-  const getSubtotal = () => cart.reduce((s, i) => s + i.amount * i.quantity, 0);
+  const getSubtotal = () => items.reduce((s, i) => s + i.amount * i.quantity, 0);
   const getShipping = () => (shippingMethod === 'free' ? 0 : 3);
   const getAddress = () => ({
     addressLine1,
@@ -81,12 +93,12 @@ const Checkout = () => {
     phone,
   });
   const fullName = [firstName, lastName].filter(Boolean).join(' ');
-  const totalItems = cart.reduce((s, i) => s + i.quantity, 0);
+  const totalItems = items.reduce((s, i) => s + i.quantity, 0);
   const hasAddress = Boolean(addressLine1 && selectedCountry);
 
   const handleOrderSuccess = async (orderId) => {
     if (!orderId) return;
-    trackPurchase(user?.id, { id: orderId, items: cart }).catch(() => {});
+    trackPurchase(user?.id, { id: orderId, items }).catch(() => {});
     setShow(true);
   };
 
@@ -98,13 +110,29 @@ const Checkout = () => {
     if (result.status !== 'succeeded' || result.error) {
       throw new Error(result?.error || 'Payment could not be completed.');
     }
-    const orderId = await placeOrderMutation.mutateAsync({
+    const orderPayload = {
       userId: user.id,
       userName: user.full_name || user.name,
       userEmail: user.email || email,
       data: { ...finalData, payment_status: 'success', shippingMethod: walletShippingMethod },
       stripe: result,
-    });
+    };
+
+    const orderId = singleItem
+      ? await placeSingleOrderMutation.mutateAsync({
+          ...orderPayload,
+          product: { ...singleItem.products, amount: singleItem.amount },
+          quantity: singleItem.quantity,
+        })
+      : await placeOrderMutation.mutateAsync(orderPayload);
+
+    // A single-item order only consumes that row, so the rest of the bag stays.
+    if (singleItem && user?.id) {
+      await supabase.from('cart_items').delete().eq('id', singleItem.id);
+      queryClient.invalidateQueries({ queryKey: ['cart', user.id] });
+      queryClient.invalidateQueries({ queryKey: ['cart', 'total', user.id] });
+    }
+
     await handleOrderSuccess(orderId);
   };
 
@@ -185,7 +213,7 @@ const Checkout = () => {
               </div>
             </div>
           </div>
-        ) : cart.length && !show ? (
+        ) : items.length && !show ? (
           /* ── MAIN CHECKOUT ── */
           <div className="ck-layout">
             {/* ── LEFT FORM ─────────────────────────── */}
@@ -196,7 +224,7 @@ const Checkout = () => {
                   {user && (
                     <ExpressCheckout
                       subtotalCents={Math.round(getSubtotal() * 100)}
-                      lineItems={cart.map((item) => ({
+                      lineItems={items.map((item) => ({
                         name: item.products.name,
                         amount: Math.round(item.amount * item.quantity * 100),
                       }))}
@@ -212,8 +240,14 @@ const Checkout = () => {
 
             {/* ── RIGHT SUMMARY ─────────────────────── */}
             <aside className="ck-right">
+              {singleItem && (
+                <p className="ck-single-note">
+                  Checking out this item only — everything else stays in your bag.
+                </p>
+              )}
+
               <div className="ck-items">
-                {cart.map((item) => (
+                {items.map((item) => (
                   <div key={item.id} className="ck-item">
                     <div className="ck-item-img">
                       <img

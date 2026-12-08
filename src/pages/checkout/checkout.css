@@ -71,6 +71,20 @@
   margin-bottom: 28px;
 }
 
+/* "checkout this item only" notice above the summary lines */
+
+.ck-single-note {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: #111111;
+}
+
 .ck-item {
   display: flex;
   align-items: center;

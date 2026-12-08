@@ -33,20 +33,7 @@ const NotificationSettings = lazy(() => import('./pages/profile/SetttingPage'));
 const RafflePage = lazy(() => import('./pages/raffle/RafflePage'));
 const AddAddress = lazy(() => import('./pages/address/AddAddress'));
 
-const RouteFallback = () => (
-  <div
-    style={{
-      padding: '40px 20px',
-      textAlign: 'center',
-      color: '#595959',
-      fontSize: '12px',
-      letterSpacing: '0.06em',
-      textTransform: 'uppercase',
-    }}
-  >
-    Loading…
-  </div>
-);
+const RouteFallback = () => null;
 
 const RoutesComponent = () => {
   const { pathname } = useLocation();

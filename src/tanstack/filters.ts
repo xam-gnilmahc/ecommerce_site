@@ -3,11 +3,12 @@ import { supabase } from '../supaBaseClient';
 
 // distinct brands — optionally only brands that actually have products in the
 // given category (used by the navbar hover filter popup)
-export const useBrandOptions = (searchTerm?: string) => {
+export const useBrandOptions = (searchTerm?: string, options: { enabled?: boolean } = {}) => {
   const term = (searchTerm || '').replace(/[%(),]/g, ' ').trim();
 
   return useQuery({
     queryKey: ['products', 'brand-options', term],
+    enabled: options.enabled !== false,
     queryFn: async () => {
       let query = supabase.from('products').select('brand').limit(5000);
       if (term) {

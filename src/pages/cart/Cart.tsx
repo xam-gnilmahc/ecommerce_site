@@ -6,7 +6,6 @@ import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 import './cart.css';
 import { useCartItems, useUpdateCartQuantity, useRemoveFromCart } from '../../tanstack/cart.ts';
-import { useBestSellingProducts } from '../../tanstack/products.ts';
 import { SUPABASE_STORAGE_URL } from '../../utils/supabaseStorage';
 import { CartItem } from '../../types/cartItem';
 import toast from 'react-hot-toast';
@@ -57,12 +56,10 @@ const CartSkeleton = () => (
 
 const ShowCart = ({
   cart,
-  alsoLike,
   onQuantity,
   onRemove,
 }: {
   cart: CartItem[];
-  alsoLike: { id: number; name: string; banner_url?: string; amount: number }[];
   onQuantity: (item: CartItem, action: CartAction) => void;
   onRemove: (item: CartItem) => void;
 }) => {
@@ -96,6 +93,14 @@ const ShowCart = ({
                 <div className="cart-item-details">
                   <h6>{item.products.name}</h6>
                   <p>${Number(item.amount).toFixed(2)}</p>
+                  {/* checkout only this row; the rest of the bag is left alone */}
+                  <Link
+                    to={`/checkout?item=${item.id}`}
+                    className="cart-item-buy"
+                    aria-label={`Checkout ${item.products.name} only`}
+                  >
+                    Checkout this item
+                  </Link>
                 </div>
 
                 {/* Qty */}
@@ -153,33 +158,6 @@ const ShowCart = ({
           </div>
         </div>
       </div>
-
-      {/* ── YOU MAY ALSO LIKE ─────────────────── */}
-      {alsoLike.length > 0 && (
-        <div className="cart-also">
-          <div className="cart-also-head">
-            <h2>You may also like</h2>
-            <Link to="/products" className="cart-also-viewall">
-              View all
-            </Link>
-          </div>
-
-          <div className="cart-also-grid">
-            {alsoLike.map((product) => (
-              <Link key={product.id} to={`/product/${product.id}`} className="cart-also-card">
-                <div className="cart-also-img">
-                  <img
-                    src={`${SUPABASE_STORAGE_URL}productimages/${product.banner_url}`}
-                    alt={product.name}
-                  />
-                </div>
-                <p className="cart-also-name">{product.name}</p>
-                <p className="cart-also-price">${product.amount}</p>
-              </Link>
-            ))}
-          </div>
-        </div>
-      )}
     </section>
   );
 };
@@ -222,7 +200,6 @@ const DiscountRow = () => {
 const Cart = () => {
   const { user } = useAuth();
   const { data: cart = [], isPending: fetchLoading } = useCartItems(user?.id);
-  const { data: bestSelling = [] } = useBestSellingProducts();
   const updateQuantityMutation = useUpdateCartQuantity();
   const removeCartMutation = useRemoveFromCart();
 
@@ -241,24 +218,12 @@ const Cart = () => {
     removeCartMutation.mutate({ userId: user.id, productId: String(item.product_id) });
   };
 
-  const cartIds = new Set(cart.map((item) => item.product_id));
-  const alsoLike = (bestSelling as any[])
-    .map((row) => row.products)
-    .filter(Boolean)
-    .filter((p: any) => !cartIds.has(p.id))
-    .slice(0, 8);
-
   return (
     <div className="cart-root">
       {fetchLoading && !cart.length ? (
         <CartSkeleton />
       ) : cart.length ? (
-        <ShowCart
-          cart={cart}
-          alsoLike={alsoLike}
-          onQuantity={updateItemQuantity}
-          onRemove={handleRemoveFromCart}
-        />
+        <ShowCart cart={cart} onQuantity={updateItemQuantity} onRemove={handleRemoveFromCart} />
       ) : (
         <EmptyCart />
       )}

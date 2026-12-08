@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Contact form</title>
+  </head>
+  <body>
+    <!-- Netlify detects this form at deploy time; the React contact page posts to
+         this same path with form-name=contact. -->
+    <form name="contact" method="POST" data-netlify="true" netlify-honeypot="company" hidden>
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+      <input type="text" name="company" />
+      <button type="submit">Send message</button>
+    </form>
+  </body>
+</html>
